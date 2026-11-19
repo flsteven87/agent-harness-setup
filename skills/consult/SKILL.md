@@ -39,7 +39,7 @@ launcher pins the configured runtime default. The launcher verifies the subscrip
 runtime model, and its receipt is the evidence.
 
 Wait on the background process's completion. Output is buffered; silence is not failure. The
-inference timeout stays at 1800 seconds and can be set with `--timeout`. The JSON receipt reports
+inference timeout defaults to 1800 seconds; set it with `--timeout`. The JSON receipt reports
 `ok`, `quota_exhausted`, `failed`, `timeout`, or `missing_cli`; only `ok` permits using the answer. Report a failed
 route with its detail, preserving the frozen artifact.
 

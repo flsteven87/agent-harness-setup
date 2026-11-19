@@ -122,7 +122,24 @@ class DispatchTest(unittest.TestCase):
     def test_the_receiver_starts_only_after_the_closed_shell_leaves_the_list(self) -> None:
         result, calls, _ = self.run_dispatch(ACCEPTED, linger=3)
         self.assertEqual(result["terminal"], "agent1")
-        self.assertEqual(sum(c[:2] == ("terminal", "list") for c in calls), 5)
+        # One capacity check before creation, then the settle polls of the new worktree.
+        self.assertEqual(sum(c[:2] == ("terminal", "list") for c in calls), 6)
+
+    def test_a_full_machine_refuses_before_creating_anything(self) -> None:
+        agents = [{"handle": f"a{i}", "agentIdentity": "claude"} for i in range(dispatch.MAX_LIVE_AGENTS)]
+        with self.assertRaises(dispatch.LaunchError) as caught:
+            self.run_dispatch(ACCEPTED, terminals=[{"handle": "shell"}, *agents])
+        self.assertEqual((caught.exception.retry, caught.exception.path), (True, ""))
+        self.assertIn(str(dispatch.MAX_LIVE_AGENTS), caught.exception.note)
+
+    def test_a_truncated_inventory_refuses_before_creating_anything(self) -> None:
+        def fake_orca(*args: str, retry: bool = False, timeout: int = 90) -> dict:
+            self.assertNotEqual(args[:2], ("worktree", "create"))
+            return {"terminals": [], "truncated": True}
+
+        with mock.patch.object(dispatch, "orca", fake_orca), self.assertRaises(dispatch.LaunchError) as caught:
+            dispatch.dispatch("/s", "slug-0930-1012", "# Assignment", "/goal Do it.")
+        self.assertTrue(caught.exception.retry)
 
     def test_a_shell_that_never_closes_preserves_the_worktree(self) -> None:
         with mock.patch.object(dispatch, "CLOSE_SETTLE_SECONDS", -1), self.assertRaises(dispatch.LaunchError) as caught:
@@ -150,6 +167,8 @@ class DispatchTest(unittest.TestCase):
         def fake_orca(*args: str, retry: bool = False, timeout: int = 90) -> dict:
             if args[:2] == ("worktree", "create"):
                 return {"worktree": {"id": "repo::/wt/new", "path": "/wt/new"}}
+            if args == ("terminal", "list"):
+                return {"terminals": []}
             raise dispatch.LaunchError("Orca 沒有回應（terminal list），結果不確定；先到 Orca 看一下。")
 
         with mock.patch.object(dispatch, "orca", fake_orca), self.assertRaises(dispatch.LaunchError) as caught:

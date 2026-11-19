@@ -1,6 +1,6 @@
 ---
 name: mac-space
-description: "Free disk space on this Mac through the shared cleanup script, its run log and owner rules. Use for 清理 Mac 空間, low disk space, deep cleanup, or the scheduled Mac 空間維護 run."
+description: "Free disk space on this Mac through the shared cleanup script, a whole-disk audit and owner rules. Use for 清理 Mac 空間, low disk space, deep cleanup, or the scheduled Mac 空間維護 run."
 ---
 
 # Mac space
@@ -11,6 +11,8 @@ deletion rules; one log owns measurements:
 - Script: `~/.local/share/orca/system-automations/scripts/mac-space-maintenance`
   (dry run by default, `--apply` to clean, `--due` for the Orca precheck). Its tests:
   `scripts/test-mac-space-maintenance` beside it.
+- Audit: `scripts/mac-space-audit.py` beside it, read-only, about ten minutes. It appends one
+  whole-disk record to `~/.local/state/mac-space/audits.jsonl`.
 - Run log: `~/.local/state/mac-space/runs.jsonl`, one JSON record per `--apply`.
 
 ## Disposable and owned
@@ -50,10 +52,25 @@ not additive reclaim promises. In particular, Chrome code-sign clones share app 
    it, so report and stop. Done when the new record is appended and every `failed` entry has a
    cause from its command output; a held target names its retaining owner. Retry once only after
    a bounded correction or observed change. Hold targets whose ownership or measurement is unavailable.
-3. **Check pressure.** Continue to growth tracing when the user requests deep cleanup, recorded
-   free space after cleanup is below 25 GiB, or a comparable logged source grew at least 1 GiB
-   since the previous run. Otherwise report. Reclaiming 1 GiB alone does not resolve low space.
-   Done when the selected branch is supported by the run record.
+3. **Audit.** Every run, interactive or scheduled, runs `python3 scripts/mac-space-audit.py`. The
+   owner set this depth on 2026-11-09 (「之後希望清理強度有這麼高」). Interrogate each
+   finding until it lands in one class: disposable (a rule exists, or step 5 adds one), owned with
+   a decision on record, or owned awaiting the owner. Ask the same questions every time: who owns
+   it, is it live (process, recent commit, booted, open file), is it superseded or duplicated,
+   does it rebuild, and does anything cite it. Cover each of these:
+   - `invisible_kib`: used space that no readable root explains, together with `other_accounts`.
+     Measuring it needs the owner's sudo, so give the exact `sudo du -xsh` command for those
+     accounts, `.Spotlight-V100`, `.DocumentRevisions-V100`, `/private/var/db` and
+     `/private/var/folders`.
+   - Every `top_dirs_kib` entry.
+   - Every project's size, `artifacts_kib`, `git_evidence_kib`, `crg_kib`, `last_commit` and
+     `dirty`.
+   - `duplicate_checkouts`, `empty_desktop_dirs`, `unused_runtimes`, and `swap_kib` with the
+     VM volume.
+
+   Compare with the newest audit at least six days older, using the step 4 rules. Done when every
+   item above is classed with its size, and the readable roots plus the invisible gap equal the
+   Data volume's used space.
 4. **Trace growth.** Compare `size_kib` and `top_caches_kib` with the newest record at least six
    days older. If none exists, use the earliest earlier record and label the actual elapsed days;
    normalize to GiB/week using that interval. A missing field is unknown, not zero; without two
@@ -72,10 +89,19 @@ not additive reclaim promises. In particular, Chrome code-sign clones share app 
    fresh dry run lists no eligible targets left in the new category. If a category is held, record
    its owner and release condition; other safe categories can finish. The script remains the sole
    deletion path, so new discoveries become reviewed rules rather than one-off shell removals.
-6. **Report** in Traditional Chinese: observed net change and current free space; per-section
-   changes, failures and causes; leading growth sources and their measurement window; rules added
-   and preview verification; retained data with owner and next action. Remaining low space ends
-   with its cause and executable next action, rather than a successful-cleanup label alone.
-   For the largest owned source without a recorded decision, ask once in an interactive session;
-   scheduled runs report it for the owner. Finish when the run record exists, the cleanup lock is
+6. **Report** in Traditional Chinese, covering these items:
+   - Observed net change and current free space.
+   - Per-section changes, failures and causes.
+   - Leading growth sources and their measurement window.
+   - Rules added and their preview verification.
+   - Retained data with its owner and next action.
+   - Why the disk refills, with numbers for each pressure class: invisible capacity, the owned
+     working set, swings within hours (swap, Chrome clones, booted simulators, concurrent
+     builds), and cleanup fragility such as a failed pass that blocked others.
+
+   Remaining low space ends with its cause and executable next action, rather than a
+   successful-cleanup label alone. Owned sources of 1 GiB or more without a recorded decision
+   become a decision list, largest first. Each entry carries a recommended option, what it costs,
+   and whether it can be undone. An interactive session asks them one at a time; a scheduled run
+   lists them for the owner. Finish when the run record exists, the cleanup lock is
    released, and every eligible new category is cleared or held for a stated owner condition.

@@ -1,0 +1,12 @@
+{
+  "pstack": {
+    "repository": "https://github.com/michael-denyer/pstack-claude.git",
+    "commit": "a12b04786023e762f12f5de7bb5fafb8c23f8c36",
+    "version": "0.9.138",
+    "plugin_id": "pstack@pstack-claude",
+    "package_path": "plugins/pstack",
+    "checkout": "~/.local/share/agent-plugins/pstack/a12b04786023e762f12f5de7bb5fafb8c23f8c36",
+    "enabled_by_default": false,
+    "settings": "plugins/pstack-models.md"
+  }
+}

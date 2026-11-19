@@ -1,10 +1,14 @@
 {
-  "skills_cli": "skills@1.7.2",
+  "skills_cli": "skills@1.9.0",
   "matt": {
     "repo": "https://github.com/mattpocock/skills",
-    "commit": "49dd158d1076134a641b33efb035946536778336",
+    "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa",
     "exclude": {
-      "handoff": "our handoff writes the shared MEMORY.md checkpoint and replaces upstream's"
+      "handoff": "our handoff writes the shared MEMORY.md checkpoint and replaces upstream's",
+      "code-review": "local owner: subscription CLI reviewers, quota recovery, and repository spec routing",
+      "codebase-design": "local owner: selected pstack principles and deep-module vocabulary",
+      "improve-codebase-architecture": "local owner: repository report placement and report contract",
+      "writing-for-agents": "local owner: Codex invocation mechanics and shared instruction contracts"
     }
   },
   "impeccable_claude_agents": {

@@ -85,17 +85,53 @@ class SyncDefaultBranchTests(unittest.TestCase):
         self.assertEqual((self.repo / "untracked.txt").read_text(), "untracked\n")
         self.assertEqual(len(syncer.parse_worktrees(self.repo)), 1)
 
-    def test_dirty_file_the_upstream_changed_blocks_and_changes_nothing(self):
+    def test_dirty_edit_on_other_lines_of_an_incoming_file_merges_back(self):
+        (self.repo / "draft.txt").write_text("one\ntwo\nthree\nfour\n")
+        git(self.repo, "commit", "-am", "multi-line draft")
+        git(self.repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+        upstream = self.advance_upstream("draft.txt", "ONE\ntwo\nthree\nfour\n")
+        (self.repo / "draft.txt").write_text("one\ntwo\nthree\nFOUR\n")
+        (self.repo / "untracked.txt").write_text("untracked\n")
+
+        sync = self.sync(upstream)
+
+        self.assertEqual(sync.status, "fast_forwarded")
+        self.assertEqual(git(self.repo, "rev-parse", "main"), upstream)
+        self.assertEqual(sync.carried, ("draft.txt",))
+        self.assertEqual(sync.conflicts, ())
+        self.assertIsNone(sync.carry_stash)
+        self.assertEqual((self.repo / "draft.txt").read_text(), "ONE\ntwo\nthree\nFOUR\n")
+        self.assertEqual((self.repo / "untracked.txt").read_text(), "untracked\n")
+        self.assertFalse(git(self.repo, "stash", "list"))
+
+    def test_conflicting_dirty_edit_moves_the_branch_and_keeps_both_sides(self):
         upstream = self.advance_upstream("draft.txt", "upstream rewrite\n")
-        local = self.commit_locally()
+        self.commit_locally()
         (self.repo / "draft.txt").write_text("owner edit\n")
 
         sync = self.sync(upstream)
 
-        self.assertEqual(sync.status, "blocked")
-        self.assertIn("draft.txt", sync.detail)
-        self.assertEqual(git(self.repo, "rev-parse", "main"), local)
-        self.assertEqual((self.repo / "draft.txt").read_text(), "owner edit\n")
+        self.assertEqual(sync.status, "rebased")
+        self.assertEqual(git(self.repo, "rev-parse", "main~1"), upstream)
+        self.assertEqual(sync.conflicts, ("draft.txt",))
+        merged = (self.repo / "draft.txt").read_text()
+        self.assertIn("owner edit", merged)
+        self.assertIn("upstream rewrite", merged)
+        self.assertIn("<<<<<<< local", merged)
+        self.assertIn(sync.carry_stash, sync.detail)
+        self.assertEqual(git(self.repo, "rev-parse", "stash@{0}"), sync.carry_stash)
+        self.assertNotIn("U", git(self.repo, "status", "--porcelain").split()[0])
+
+    def test_untracked_file_the_upstream_adds_keeps_the_local_copy(self):
+        upstream = self.advance_upstream("notes.txt", "upstream notes\n")
+        (self.repo / "notes.txt").write_text("local notes\n")
+
+        sync = self.sync(upstream)
+
+        self.assertEqual(sync.status, "fast_forwarded")
+        self.assertEqual(sync.conflicts, ("notes.txt",))
+        self.assertEqual((self.repo / "notes.txt").read_text(), "local notes\n")
+        self.assertEqual(git(self.repo, "show", f"{sync.carry_stash}^3:notes.txt"), "local notes")
 
     def test_conflicting_local_commit_blocks_and_leaves_no_replay_worktree(self):
         upstream = self.advance_upstream("shared.txt", "upstream\n")
@@ -191,6 +227,22 @@ class SyncDefaultBranchTests(unittest.TestCase):
         self.assertFalse((self.repo / "handoff.txt").exists())
         self.assertEqual(self.sync(self.base, exact=True).status, "already_current")
 
+    def test_exact_refuses_a_target_older_than_the_tracked_remote(self):
+        git(self.repo, "config", "remote.origin.url", str(self.repo))
+        git(self.repo, "config", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*")
+        git(self.repo, "config", "branch.main.remote", "origin")
+        git(self.repo, "config", "branch.main.merge", "refs/heads/main")
+        stale = self.advance_upstream()
+        merged = self.advance_upstream("merged.txt", "merged\n")
+        git(self.repo, "merge", "--ff-only", merged)
+
+        sync = self.sync(stale, exact=True)
+
+        self.assertEqual(sync.status, "blocked")
+        self.assertIn(merged, sync.detail)
+        self.assertEqual(git(self.repo, "rev-parse", "main"), merged)
+        self.assertEqual(git(self.repo, "for-each-ref", "refs/heads/retained"), "")
+
     def test_exact_diverged_branch_preserves_merges_without_replay(self):
         local = self.commit_locally()
         upstream = self.advance_upstream()
@@ -232,14 +284,14 @@ class SyncDefaultBranchTests(unittest.TestCase):
         self.assertIn("A  staged.txt", git(self.repo, "status", "--short"))
         self.assertEqual((self.repo / "untracked.txt").read_text(), "untracked\n")
 
-    def test_exact_dirty_overlap_refuses_and_preserves_original_tip(self):
+    def test_exact_dirty_overlap_aligns_and_keeps_the_local_edit(self):
         local = self.commit_locally()
         (self.repo / "handoff.txt").write_text("owner edit\n")
         sync = self.sync(self.base, exact=True)
-        self.assertEqual(sync.status, "blocked")
-        self.assertIn("handoff.txt", sync.detail)
-        self.assertEqual(git(self.repo, "rev-parse", "main"), local)
+        self.assertEqual(sync.status, "aligned")
+        self.assertEqual(git(self.repo, "rev-parse", "main"), self.base)
         self.assertEqual(git(self.repo, "rev-parse", sync.preserved_ref), local)
+        self.assertEqual(sync.conflicts, ("handoff.txt",))
         self.assertEqual((self.repo / "handoff.txt").read_text(), "owner edit\n")
 
     def test_exact_unattached_main_keeps_task_checkout(self):

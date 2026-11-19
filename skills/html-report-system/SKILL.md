@@ -28,8 +28,9 @@ narrative organization.
 ## 3. Pass the rendering gate once
 
 The validator is the **rendering gate**: it renders the report in a real browser at 768 and 1200 px
-and fails on the layout defects the rendering contract names. A clean run is the rendered
-observation report delivery requires.
+and fails on the layout defects the rendering contract names. A clean run plus a passing
+line-break sweep (`~/.agents/references/line-breaking.md` → Done when) is the rendered observation
+report delivery requires.
 
 Run the gate once, after the last edit:
 
@@ -44,6 +45,7 @@ When the browser pass cannot run, report that the layout is unverified.
 
 ## Completion
 
-Complete when the gate exits clean for the delivered file with every warning reviewed; the identity,
+Complete when the gate exits clean and the line-break sweep passes for the delivered file, with every
+warning reviewed; the identity,
 thesis, and summary satisfy the writing contract when they changed; and the delivered paths satisfy
 the output policy.

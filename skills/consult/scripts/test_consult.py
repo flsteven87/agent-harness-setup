@@ -23,12 +23,13 @@ MODEL_1M = MODEL + "[1m]"
 AUTH = {"loggedIn": True, "authMethod": "claude.ai", "apiProvider": "firstParty", "subscriptionType": "max"}
 
 
-def stream(answer="VERDICT: AGREE\n", actual=MODEL, assistant_model=None, usage_model=None):
+def stream(answer="VERDICT: AGREE\n", actual=MODEL, assistant_model=None, usage_model=None, context_window=None):
+    window = context_window if context_window is not None else (1000000 if actual.endswith("[1m]") else None)
     return "\n".join(json.dumps(e) for e in [
         {"type": "system", "subtype": "init", "model": actual, "apiKeySource": "none",
          "permissionMode": "plan", "tools": ["Read", "Grep", "Glob"]},
         {"type": "assistant", "message": {"model": assistant_model or actual}},
-        {"type": "result", "result": answer, "modelUsage": {usage_model or actual: {}}},
+        {"type": "result", "result": answer, "modelUsage": {usage_model or actual: {"contextWindow": window}}},
     ])
 
 
@@ -123,6 +124,28 @@ class ConsultTests(unittest.TestCase):
                 self.stdout = data
                 self.assertEqual(consult.consult("claude", self.root, self.brief, self.out, 60, self.runner,
                                                  model=MODEL_1M, effort="high", environ={})["status"], "failed")
+
+    def test_native_1m_uses_measured_window_without_requiring_a_name_suffix(self):
+        self.stdout = stream(actual=MODEL, context_window=1000000)
+        with patch.object(consult, "load_config", return_value={"model": "opus[1m]"}):
+            receipt = consult.consult("claude", self.root, self.brief, self.out, 60,
+                                      self.runner, environ={})
+        self.assertEqual(receipt["status"], "ok", receipt)
+        self.assertEqual(receipt["model_resolved"], MODEL)
+        self.assertEqual(receipt["context_window"], 1000000)
+        self.assertTrue(receipt["context_verified"])
+
+    def test_1m_label_does_not_override_a_small_or_missing_measured_window(self):
+        for window in [200000, 999999, True, "1000000"]:
+            with self.subTest(window=window):
+                self.stdout = stream(actual=MODEL_1M, assistant_model=MODEL, context_window=window)
+                receipt = consult.consult("claude", self.root, self.brief, self.out, 60,
+                                          self.runner, model=MODEL_1M, environ={})
+                self.assertEqual(receipt["status"], "failed")
+        self.stdout = stream(actual=MODEL)
+        with patch.object(consult, "load_config", return_value={"model": "opus[1m]"}):
+            self.assertEqual(consult.consult("claude", self.root, self.brief, self.out, 60,
+                                             self.runner, environ={})["status"], "failed")
 
     def test_bad_metadata_and_echoed_verdict_fail(self):
         cases = ["not JSON", "{}", "[]", stream("VERDICT: AGREE | PARTIAL | DISAGREE\n"),
@@ -243,6 +266,16 @@ class ConsultTests(unittest.TestCase):
             self.assertEqual(call.call_args.args[4], 1800)
             self.assertEqual(call.call_args.kwargs["model"], MODEL)
             self.assertEqual(call.call_args.kwargs["effort"], "high")
+
+    def test_main_resolves_relative_paths_against_the_caller_not_cwd(self):
+        repo = self.root / "repo"
+        repo.mkdir()
+        argv = ["--to", "codex", "--cwd", str(repo), "--brief", "brief.md", "--out", "answer.md"]
+        with patch.object(consult, "consult", return_value={"status": "ok"}) as call, \
+                contextlib.chdir(self.root), contextlib.redirect_stdout(io.StringIO()):
+            consult.main(argv)
+        self.assertEqual(call.call_args.args[2], self.root.resolve() / "brief.md")
+        self.assertEqual(call.call_args.args[3], self.root.resolve() / "answer.md")
 
 
 class QuotaFallbackTests(unittest.TestCase):

@@ -35,8 +35,8 @@ alternative has a one-line reason.
 
 ## 3. Write the contract
 
-Print the contract as plain text lines, outside any code fence; its heading line opens the
-keep-going gate in Claude Code:
+Print the contract as plain text lines, outside any code fence. In Claude Code the keep-going gate
+opens when this skill loads and holds until a close line from step 5:
 
 ```text
 ENDGAME CONTRACT

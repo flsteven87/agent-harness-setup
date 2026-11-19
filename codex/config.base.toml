@@ -62,11 +62,6 @@ approval_mode = "approve"
 [mcp_servers.refero]
 url = "https://api.refero.design/mcp"
 
-[mcp_servers.code-review-graph]
-command = "{HOME}/.local/bin/code-review-graph-readonly"
-args = ["serve", "--tools", "get_minimal_context_tool,query_graph_tool,get_impact_radius_tool,get_review_context_tool,detect_changes_tool,get_architecture_overview_tool,list_graph_stats_tool"]
-enabled = false
-default_tools_approval_mode = "approve"
 
 [tui]
 status_line = ["current-dir", "model-with-reasoning", "context-used", "five-hour-limit", "weekly-limit"]

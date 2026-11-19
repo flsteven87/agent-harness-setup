@@ -12,10 +12,11 @@ that texture from files, confirm the queued step still serves the endgame, and h
 ## What to recover
 
 - The checkpoint as a file: the primary checkout's `MEMORY.md` entry that owns the active surface,
-  read from disk this turn. The compaction summary is a lossy projection; the file wins.
+  read from disk this turn with `python3 ~/.agents/skills/board/scripts/memory.py show <key>`.
+  The compaction summary is a lossy projection; the file wins.
 - The task surface, without paraphrase: the plan document, the queued step, the files it touches,
   and the invariants and locked decisions governing them, each attributed to the file that owns it
-  (`CLAUDE.md`, `AGENTS.md`, `CONTEXT.md`, an ADR, the plan).
+  (`CLAUDE.md`, `AGENTS.md`, `GLOSSARY.md`, an ADR, the plan).
 - The local convention the next file must follow: read the files the step will change and the
   nearest neighbour of the same kind, so the new code reads as native.
 

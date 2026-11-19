@@ -41,8 +41,7 @@ identifiers only where the outcome gate needs them and displaying them is safe.
 Read [the investigation contract](references/investigation-contract.md) and execute it.
 
 Live tracking evidence comes from the repository-configured adapter, merged and release history from
-the configured review host. Reach for `$use-code-review-graph` on broad code fan-out only where the
-repository enables it and its freshness gate passes, then confirm every material claim in current
+the configured review host. Confirm every material claim in current
 source. Production inspection stays read-only; missing access is an evidence gap, never an inferred
 result. Use a tight reproduction for numerical or deterministic behavior that would change the
 conclusion, and hand a hard bounded cause to `$diagnosing-bugs` rather than weakening its

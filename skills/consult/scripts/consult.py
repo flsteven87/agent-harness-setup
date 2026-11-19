@@ -123,14 +123,18 @@ def claude_answer(stdout: str, model: str | None) -> tuple[str, dict]:
     if (any(not isinstance(m, dict) or not isinstance(m.get("model"), str) for m in messages) or not isinstance(usage, dict)
             or not isinstance(tools, list) or any(not isinstance(t, str) for t in tools)):
         raise ValueError("Claude runtime metadata has an unsupported shape")
-    # Init and usage carry the context suffix (claude-opus-5-5[1m]); assistant messages omit it.
+    # Context selectors are not part of the canonical model identity. Native-1M models
+    # can omit the suffix in every event; the measured window must prove the requirement.
     used = {m["model"].removesuffix("[1m]") for m in messages}
     if not isinstance(actual, str) or used != {actual.removesuffix("[1m]")} or actual not in usage:
         raise ValueError("Claude model metadata is missing or reports a fallback")
-    if model and model.startswith("claude-") and actual != model:
+    if model and model.startswith("claude-") and actual.removesuffix("[1m]") != model.removesuffix("[1m]"):
         raise ValueError(f"Requested model {model}; runtime reported {actual}")
-    if (model or "").endswith("[1m]") and not actual.endswith("[1m]"):
-        raise ValueError("Requested 1M context; runtime reported a standard context window")
+    model_usage = usage[actual]
+    window = model_usage.get("contextWindow") if isinstance(model_usage, dict) else None
+    window_verified = isinstance(window, int) and not isinstance(window, bool) and window > 0
+    if (model or "").endswith("[1m]") and (not window_verified or window < 1_000_000):
+        raise ValueError("Requested 1M context; runtime window is missing or below 1000000")
     family = (model or "").removesuffix("[1m]")
     if family in {"opus", "sonnet", "haiku", "fable"} and not actual.startswith(f"claude-{family}-"):
         raise ValueError("Configured Claude alias does not match the runtime model family")
@@ -138,6 +142,8 @@ def claude_answer(stdout: str, model: str | None) -> tuple[str, dict]:
             or not set(tools) <= {"Read", "Grep", "Glob"}):
         raise ValueError("Claude runtime did not confirm the subscription/read-only launch")
     return final[0].get("result", ""), {"model_resolved": actual, "model_verified": True,
+                                        "context_window": window if window_verified else None,
+                                        "context_verified": window_verified,
                                         "effort_verified": False,
                                         "additional_usage_models": sorted(set(usage) - {actual})}
 
@@ -289,7 +295,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--quota-fallback", action="store_true",
                         help="on confirmed quota exhaustion, try the other subscription once; disabled with --model")
     args = parser.parse_args(argv)
-    receipt = consult(args.to, args.cwd.resolve(), args.brief, args.out, args.timeout,
+    # The CLI runs in --cwd, so a relative path would name a different file there than here.
+    receipt = consult(args.to, args.cwd.resolve(), args.brief.resolve(), args.out.resolve(), args.timeout,
                       model=args.model, effort=args.effort, quota_fallback=args.quota_fallback)
     print(json.dumps(receipt, ensure_ascii=False))
     return 0 if receipt["status"] == "ok" else 1

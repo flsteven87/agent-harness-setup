@@ -2,7 +2,8 @@
 """Hand one resolved assignment to a new YOLO receiver in its own Orca worktree.
 
 This is the single dispatch implementation: milestone-dispatch's Dispatch mode runs it from the command
-line, and the board's 「派工」 button imports it. It creates the worktree with Orca's setup skipped (the
+line, and the board's 「派工」 button imports it. It refuses while MAX_LIVE_AGENTS agent terminals already
+run, then creates the worktree with Orca's setup skipped (the
 receiver runs the repository's setup itself and sees its failures), closes the fallback shell, starts
 the receiver through the reviewed launcher, writes the assignment to `endgame-assignment.md` in the
 worktree's Git directory, and sends the goal with a pointer to it. Each mutation runs once; a failure
@@ -29,6 +30,9 @@ YOLO_LAUNCHER = Path(__file__).with_name("launch_yolo_agent.py")
 # Orca still lists a closed tab for about two seconds (observed 2026-09-30), and the reviewed launcher refuses
 # a worktree that lists any terminal, so a close counts only once the list is empty.
 CLOSE_SETTLE_SECONDS = 15
+# Each live agent holds roughly 0.5-1 GB with its tool servers, and this Mac has 16 GB (observed 2026-10-21);
+# a dispatch that would exceed this many local agent terminals waits instead of pushing the machine into swap.
+MAX_LIVE_AGENTS = 15
 
 
 class LaunchError(Exception):
@@ -92,7 +96,13 @@ def dispatch(
     if agent != "codex" and service_tier is not None:
         raise LaunchError("service tier 只適用於 Codex。", retry=True)
     model = model or ("gpt-6.1-sol" if agent == "codex" else "opus")
-    create = ["worktree", "create", "--repo", f"path:{repo}", "--name", name, "--no-parent", "--setup", "skip"]
+    listing = orca("terminal", "list", retry=True)
+    if listing.get("truncated"):
+        raise LaunchError("Orca 的終端清單不完整，無法確認目前有幾個 agent 在跑；先到 Orca 看一下。", retry=True)
+    live = sum(1 for terminal in listing.get("terminals") or [] if terminal.get("agentIdentity"))
+    if live >= MAX_LIVE_AGENTS:
+        raise LaunchError(f"已經有 {live} 個 agent 在跑（上限 {MAX_LIVE_AGENTS}）；等一個結束再派。", retry=True)
+    create =["worktree", "create", "--repo", f"path:{repo}", "--name", name, "--no-parent", "--setup", "skip"]
     if base:
         create += ["--base-branch", base]
     worktree = orca(*create, retry=True).get("worktree") or {}

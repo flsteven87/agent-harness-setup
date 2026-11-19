@@ -24,45 +24,46 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/pbakaus/impeccable.git",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
-      "skillFolderHash": "2c733e8ccf7cdcc35b698ea4a0b5ab95ed72963d",
+      "skillFolderHash": "c4298d9d001a41c9c2a3797fddee509bc4dd7ba0",
       "installedAt": "2026-08-21T03:28:31.275Z",
-      "updatedAt": "2026-10-18T08:43:50.985Z"
+      "updatedAt": "2026-11-19T01:03:07.688Z",
+      "commit": "b49177d32788f2dc585c42831d845dacf1ebed2c"
     },
     "orca-cli": {
       "source": "stablyai/orca",
       "sourceType": "github",
       "sourceUrl": "https://github.com/stablyai/orca.git",
       "skillPath": "skills/orca-cli/SKILL.md",
-      "skillFolderHash": "572f7952ac451a30a9c2451b472a639b125ee584",
+      "skillFolderHash": "e96accd66bb1e31ca7a859d18013b28be295f97e",
       "installedAt": "2026-09-03T07:03:15.736Z",
-      "updatedAt": "2026-10-14T09:20:12.334Z"
+      "updatedAt": "2026-10-28T01:02:01.716Z"
     },
     "orchestration": {
       "source": "stablyai/orca",
       "sourceType": "github",
       "sourceUrl": "https://github.com/stablyai/orca.git",
       "skillPath": "skills/orchestration/SKILL.md",
-      "skillFolderHash": "b0cd1d58b0c317cf7c3726fef7e6b1197c405246",
+      "skillFolderHash": "a7bef59094d3384510bbfbd56990615c0d8c1327",
       "installedAt": "2026-09-03T07:03:15.742Z",
-      "updatedAt": "2026-10-14T09:20:31.670Z"
+      "updatedAt": "2026-11-02T01:01:57.238Z"
     },
     "ai-seo": {
       "source": "coreyhaines31/marketingskills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
       "skillPath": "skills/ai-seo/SKILL.md",
-      "skillFolderHash": "9acb1d78632c69acd5511eaf8fb12a48e7acea6b",
+      "skillFolderHash": "11c1519d24f4f716620bed351faa5eb6e163b4d5",
       "installedAt": "2026-09-06T03:36:26.715Z",
-      "updatedAt": "2026-10-18T08:43:53.719Z"
+      "updatedAt": "2026-11-10T05:47:28.755Z"
     },
     "seo-audit": {
       "source": "coreyhaines31/marketingskills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
       "skillPath": "skills/seo-audit/SKILL.md",
-      "skillFolderHash": "882cc96732fa55143b6edc4751aff297f976c145",
+      "skillFolderHash": "e3ae4d458922e9d675491e2ba9fd665a10b4a54c",
       "installedAt": "2026-09-06T03:36:26.717Z",
-      "updatedAt": "2026-10-14T09:20:59.684Z"
+      "updatedAt": "2026-11-10T05:47:28.775Z"
     },
     "refero-design": {
       "source": "referodesign/refero_skill",
@@ -78,9 +79,530 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/Leonxlnx/taste-skill.git",
       "skillPath": "skills/taste-skill/SKILL.md",
-      "skillFolderHash": "d11cb9568d2f27401ce1f48217721e69ee32637f",
+      "skillFolderHash": "90f92ba7a3ce514cf85a2809583712dbd14106ea",
       "installedAt": "2026-10-17T15:42:29.212Z",
-      "updatedAt": "2026-10-17T15:42:29.212Z"
+      "updatedAt": "2026-11-08T01:02:37.701Z"
+    },
+    "app-store-screenshots": {
+      "source": "ParthJadhav/app-store-screenshots",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/ParthJadhav/app-store-screenshots.git",
+      "skillPath": "skills/app-store-screenshots/SKILL.md",
+      "skillFolderHash": "6030abe658948a09defb137601ef74ed4eef6d73",
+      "installedAt": "2026-10-20T12:36:42.685Z",
+      "updatedAt": "2026-11-08T01:02:52.085Z"
+    },
+    "humanizer-zh": {
+      "source": "op7418/Humanizer-zh",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/op7418/Humanizer-zh.git",
+      "skillPath": "SKILL.md",
+      "skillFolderHash": "f4518a8eab97b8bfebc66a89d34320a89bef6930",
+      "installedAt": "2026-10-21T03:29:23.120Z",
+      "updatedAt": "2026-10-21T03:29:23.120Z"
+    },
+    "humanizer": {
+      "source": "blader/humanizer",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/blader/humanizer.git",
+      "skillPath": "SKILL.md",
+      "skillFolderHash": "b48c832f0f809c1b5658edbb838c2521b72f2413",
+      "pluginName": "humanizer",
+      "installedAt": "2026-10-23T03:41:45.124Z",
+      "updatedAt": "2026-11-11T01:08:51.806Z"
+    },
+    "build-mcp-server": {
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/anthropics/claude-plugins-official.git",
+      "skillPath": "plugins/mcp-server-dev/skills/build-mcp-server/SKILL.md",
+      "skillFolderHash": "d1d8f9dda0ceef1825a32ff84eb6575ecfe31231",
+      "installedAt": "2026-10-24T05:22:20.276Z",
+      "updatedAt": "2026-10-24T05:22:20.276Z"
+    },
+    "chatgpt-app-submission": {
+      "source": "openai/plugins",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/openai/plugins.git",
+      "ref": "main",
+      "skillPath": "plugins/openai-developers/skills/chatgpt-app-submission/SKILL.md",
+      "skillFolderHash": "970a8d2e6113d607e8eb572456156a35a14959f5",
+      "installedAt": "2026-10-24T05:26:36.806Z",
+      "updatedAt": "2026-10-24T05:26:36.806Z"
+    },
+    "aso": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/aso/SKILL.md",
+      "skillFolderHash": "0a9812630ba2159c9f87202a315748cb58c96213",
+      "installedAt": "2026-11-10T05:44:26.032Z",
+      "updatedAt": "2026-11-10T05:47:28.756Z"
+    },
+    "ab-testing": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/ab-testing/SKILL.md",
+      "skillFolderHash": "eef5c79d26f529708a68f2668a1ad870c0261e3a",
+      "installedAt": "2026-11-10T05:47:28.753Z",
+      "updatedAt": "2026-11-10T05:47:28.753Z"
+    },
+    "ad-creative": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/ad-creative/SKILL.md",
+      "skillFolderHash": "dbfa3bd3ff719cbc3c3e746a35f6d60724b305a3",
+      "installedAt": "2026-11-10T05:47:28.754Z",
+      "updatedAt": "2026-11-19T01:03:19.503Z",
+      "commit": "73573e94a06a39965978b3fa1f9c1eace8cebc7c"
+    },
+    "ads": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/ads/SKILL.md",
+      "skillFolderHash": "29bd502ddaf6bd4092e7830202d9ac81d17d7038",
+      "installedAt": "2026-11-10T05:47:28.755Z",
+      "updatedAt": "2026-11-12T01:03:22.839Z"
+    },
+    "analytics": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/analytics/SKILL.md",
+      "skillFolderHash": "1288f03bf28c31c9b22a1f4a0298268038a534c8",
+      "installedAt": "2026-11-10T05:47:28.755Z",
+      "updatedAt": "2026-11-10T05:47:28.755Z"
+    },
+    "attribution": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/attribution/SKILL.md",
+      "skillFolderHash": "a0d2f04dc6b62e362e913f3d6ea756a03f64fc8e",
+      "installedAt": "2026-11-10T05:47:28.756Z",
+      "updatedAt": "2026-11-10T05:47:28.756Z"
+    },
+    "churn-prevention": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/churn-prevention/SKILL.md",
+      "skillFolderHash": "6975cc75e604ba8287b494d884b461e8f594bfeb",
+      "installedAt": "2026-11-10T05:47:28.756Z",
+      "updatedAt": "2026-11-10T05:47:28.756Z"
+    },
+    "co-marketing": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/co-marketing/SKILL.md",
+      "skillFolderHash": "9477d2f5b7b1c95b2bda5e1cf5baf57f00dd7a79",
+      "installedAt": "2026-11-10T05:47:28.757Z",
+      "updatedAt": "2026-11-10T05:47:28.757Z"
+    },
+    "cold-email": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/cold-email/SKILL.md",
+      "skillFolderHash": "f32fe42128b8d77e88d9968ffaaa4e1bbed6b642",
+      "installedAt": "2026-11-10T05:47:28.757Z",
+      "updatedAt": "2026-11-10T05:47:28.757Z"
+    },
+    "community-marketing": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/community-marketing/SKILL.md",
+      "skillFolderHash": "02f209b0acbf18329ec03631f53aa0ddf63b49c6",
+      "installedAt": "2026-11-10T05:47:28.757Z",
+      "updatedAt": "2026-11-10T05:47:28.757Z"
+    },
+    "competitor-profiling": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/competitor-profiling/SKILL.md",
+      "skillFolderHash": "8f2f994121ce3319ab46b6c11a24014acc16f287",
+      "installedAt": "2026-11-10T05:47:28.758Z",
+      "updatedAt": "2026-11-10T05:47:28.758Z"
+    },
+    "competitors": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/competitors/SKILL.md",
+      "skillFolderHash": "5a4f9ebb3749ea13682304069fd04853401efae3",
+      "installedAt": "2026-11-10T05:47:28.758Z",
+      "updatedAt": "2026-11-10T05:47:28.758Z"
+    },
+    "content-strategy": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/content-strategy/SKILL.md",
+      "skillFolderHash": "d6bf4cc907dab82bde0b567192e8678329f26abf",
+      "installedAt": "2026-11-10T05:47:28.758Z",
+      "updatedAt": "2026-11-10T05:47:28.758Z"
+    },
+    "conversion-tracking": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/conversion-tracking/SKILL.md",
+      "skillFolderHash": "29777c654e3bce1d1aabd04a05fd4ba1bc01d5e8",
+      "installedAt": "2026-11-10T05:47:28.759Z",
+      "updatedAt": "2026-11-10T05:47:28.759Z"
+    },
+    "copy-editing": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/copy-editing/SKILL.md",
+      "skillFolderHash": "971a1693d4c7e667d90191eef0de01327a5c4769",
+      "installedAt": "2026-11-10T05:47:28.759Z",
+      "updatedAt": "2026-11-10T05:47:28.759Z"
+    },
+    "copywriting": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/copywriting/SKILL.md",
+      "skillFolderHash": "1987bb2691c0de702a0563bc805be6185c9bf683",
+      "installedAt": "2026-11-10T05:47:28.760Z",
+      "updatedAt": "2026-11-19T01:03:20.037Z",
+      "commit": "73573e94a06a39965978b3fa1f9c1eace8cebc7c"
+    },
+    "cro": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/cro/SKILL.md",
+      "skillFolderHash": "6d0838b0f09bae5d0e9fc971d81eacf874a862df",
+      "installedAt": "2026-11-10T05:47:28.760Z",
+      "updatedAt": "2026-11-10T05:47:28.760Z"
+    },
+    "customer-research": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/customer-research/SKILL.md",
+      "skillFolderHash": "b7ed53bc8ad9cba819857e4dcb665713b56295ab",
+      "installedAt": "2026-11-10T05:47:28.760Z",
+      "updatedAt": "2026-11-10T05:47:28.760Z"
+    },
+    "directory-submissions": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/directory-submissions/SKILL.md",
+      "skillFolderHash": "5799b5596a4468f8203a332f8f0357bb1d5a3d74",
+      "installedAt": "2026-11-10T05:47:28.761Z",
+      "updatedAt": "2026-11-12T01:03:25.053Z"
+    },
+    "emails": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/emails/SKILL.md",
+      "skillFolderHash": "356e9b24324e7b5b06180e3d2f0756dcf8dff766",
+      "installedAt": "2026-11-10T05:47:28.761Z",
+      "updatedAt": "2026-11-10T05:47:28.761Z"
+    },
+    "events": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/events/SKILL.md",
+      "skillFolderHash": "7ac3387aeccb31687d966d225caca50eaf800930",
+      "installedAt": "2026-11-10T05:47:28.761Z",
+      "updatedAt": "2026-11-10T05:47:28.761Z"
+    },
+    "free-tools": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/free-tools/SKILL.md",
+      "skillFolderHash": "c2f70bc4d8b424041bbc299be49a5b1ac24651de",
+      "installedAt": "2026-11-10T05:47:28.762Z",
+      "updatedAt": "2026-11-10T05:47:28.762Z"
+    },
+    "image": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/image/SKILL.md",
+      "skillFolderHash": "1627ae381318bcd2e1cda1f6c15445a719cfae76",
+      "installedAt": "2026-11-10T05:47:28.762Z",
+      "updatedAt": "2026-11-19T01:03:20.472Z",
+      "commit": "73573e94a06a39965978b3fa1f9c1eace8cebc7c"
+    },
+    "influencer-marketing": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/influencer-marketing/SKILL.md",
+      "skillFolderHash": "18e0c22c277fa79559c2fe904b4b671a7f8ffd93",
+      "installedAt": "2026-11-10T05:47:28.763Z",
+      "updatedAt": "2026-11-10T05:47:28.763Z"
+    },
+    "launch": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/launch/SKILL.md",
+      "skillFolderHash": "b884518bf590d7e6c030ced59b69038966de9055",
+      "installedAt": "2026-11-10T05:47:28.763Z",
+      "updatedAt": "2026-11-10T05:47:28.763Z"
+    },
+    "lead-magnets": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/lead-magnets/SKILL.md",
+      "skillFolderHash": "0860d1ba29ed7d512e0f489203492d39bca82057",
+      "installedAt": "2026-11-10T05:47:28.764Z",
+      "updatedAt": "2026-11-12T01:03:27.225Z"
+    },
+    "link-building": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/link-building/SKILL.md",
+      "skillFolderHash": "f7556e639d2bad9f68dfd01d7424a17b7f822deb",
+      "installedAt": "2026-11-10T05:47:28.765Z",
+      "updatedAt": "2026-11-10T05:47:28.765Z"
+    },
+    "marketing-council": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/marketing-council/SKILL.md",
+      "skillFolderHash": "5b28d0ccb755e2244acda64dc07d78c48b7000bd",
+      "installedAt": "2026-11-10T05:47:28.765Z",
+      "updatedAt": "2026-11-10T05:47:28.765Z"
+    },
+    "marketing-ideas": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/marketing-ideas/SKILL.md",
+      "skillFolderHash": "718c11675d5bb5b57dbf02ad41cc2aa7f301ba26",
+      "installedAt": "2026-11-10T05:47:28.765Z",
+      "updatedAt": "2026-11-10T05:47:28.765Z"
+    },
+    "marketing-loops": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/marketing-loops/SKILL.md",
+      "skillFolderHash": "0cb85d29651b1d4a4d557925a2c3b84ee65d836a",
+      "installedAt": "2026-11-10T05:47:28.766Z",
+      "updatedAt": "2026-11-10T05:47:28.766Z"
+    },
+    "marketing-plan": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/marketing-plan/SKILL.md",
+      "skillFolderHash": "885d7122a37492e24aa7acf06c48433ce553e70c",
+      "installedAt": "2026-11-10T05:47:28.766Z",
+      "updatedAt": "2026-11-10T05:47:28.766Z"
+    },
+    "marketing-psychology": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/marketing-psychology/SKILL.md",
+      "skillFolderHash": "d3c5aeebbb07e6cf3a03a228b58b6da8d18612bf",
+      "installedAt": "2026-11-10T05:47:28.767Z",
+      "updatedAt": "2026-11-10T05:47:28.767Z"
+    },
+    "offers": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/offers/SKILL.md",
+      "skillFolderHash": "599b891d5b5a00c7bb07d52197d0886f753cedf0",
+      "installedAt": "2026-11-10T05:47:28.768Z",
+      "updatedAt": "2026-11-10T05:47:28.768Z"
+    },
+    "onboarding": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/onboarding/SKILL.md",
+      "skillFolderHash": "82964566cecd74f192ef90f4ce7f00e6bbf1ff28",
+      "installedAt": "2026-11-10T05:47:28.768Z",
+      "updatedAt": "2026-11-10T05:47:28.768Z"
+    },
+    "paywalls": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/paywalls/SKILL.md",
+      "skillFolderHash": "78bbc57a7ef3b348cdaa29d50e63377440927df2",
+      "installedAt": "2026-11-10T05:47:28.769Z",
+      "updatedAt": "2026-11-10T05:47:28.769Z"
+    },
+    "popups": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/popups/SKILL.md",
+      "skillFolderHash": "410020ff9e5eaea0ea7daa738f1b9bdaecd13ef0",
+      "installedAt": "2026-11-10T05:47:28.769Z",
+      "updatedAt": "2026-11-10T05:47:28.769Z"
+    },
+    "pricing": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/pricing/SKILL.md",
+      "skillFolderHash": "a6d93645c27dc365130a513a82560eb4b69ff22e",
+      "installedAt": "2026-11-10T05:47:28.770Z",
+      "updatedAt": "2026-11-10T05:47:28.770Z"
+    },
+    "product-marketing": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/product-marketing/SKILL.md",
+      "skillFolderHash": "83d3948ee037cc84b07f07b71aaa89b446f20424",
+      "installedAt": "2026-11-10T05:47:28.770Z",
+      "updatedAt": "2026-11-10T05:47:28.770Z"
+    },
+    "programmatic-seo": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/programmatic-seo/SKILL.md",
+      "skillFolderHash": "05102e82b5a9e25bad16eb772980fe21275b8943",
+      "installedAt": "2026-11-10T05:47:28.771Z",
+      "updatedAt": "2026-11-10T05:47:28.771Z"
+    },
+    "prospecting": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/prospecting/SKILL.md",
+      "skillFolderHash": "b92d97509bf3b4a957321c4b451663394b26fadd",
+      "installedAt": "2026-11-10T05:47:28.772Z",
+      "updatedAt": "2026-11-10T05:47:28.772Z"
+    },
+    "public-relations": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/public-relations/SKILL.md",
+      "skillFolderHash": "ae14505c8bdb15a608815398e747e220588f2070",
+      "installedAt": "2026-11-10T05:47:28.772Z",
+      "updatedAt": "2026-11-10T05:47:28.772Z"
+    },
+    "referrals": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/referrals/SKILL.md",
+      "skillFolderHash": "ed2fde9419adc356ed3d970c9df65b59846e0830",
+      "installedAt": "2026-11-10T05:47:28.772Z",
+      "updatedAt": "2026-11-10T05:47:28.772Z"
+    },
+    "reverse-engineer-marketing": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/reverse-engineer-marketing/SKILL.md",
+      "skillFolderHash": "b188a6085ae5f953b8ab2ade331ee604ab5468ea",
+      "installedAt": "2026-11-10T05:47:28.773Z",
+      "updatedAt": "2026-11-10T05:47:28.773Z"
+    },
+    "revops": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/revops/SKILL.md",
+      "skillFolderHash": "c54eca8abae51072c168dab6f9c4eb254f95f6d3",
+      "installedAt": "2026-11-10T05:47:28.773Z",
+      "updatedAt": "2026-11-10T05:47:28.773Z"
+    },
+    "sales-enablement": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/sales-enablement/SKILL.md",
+      "skillFolderHash": "715eca7bf73212cbe293394bdc1d477c983fa00f",
+      "installedAt": "2026-11-10T05:47:28.774Z",
+      "updatedAt": "2026-11-19T01:03:20.823Z",
+      "commit": "73573e94a06a39965978b3fa1f9c1eace8cebc7c"
+    },
+    "schema": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/schema/SKILL.md",
+      "skillFolderHash": "f9df5c473fe4c26afdb9777cb2f811c11375ea1a",
+      "installedAt": "2026-11-10T05:47:28.774Z",
+      "updatedAt": "2026-11-12T01:03:29.542Z"
+    },
+    "signup": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/signup/SKILL.md",
+      "skillFolderHash": "ddc6486719103677724473c7d50141a5fdffd510",
+      "installedAt": "2026-11-10T05:47:28.775Z",
+      "updatedAt": "2026-11-10T05:47:28.775Z"
+    },
+    "site-architecture": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/site-architecture/SKILL.md",
+      "skillFolderHash": "de326b9e37ddbc579e9fe49f5331316c9dcf864c",
+      "installedAt": "2026-11-10T05:47:28.777Z",
+      "updatedAt": "2026-11-10T05:47:28.777Z"
+    },
+    "sms": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/sms/SKILL.md",
+      "skillFolderHash": "ecf7f8e92d97bdd283028f644924439d5b2d0b53",
+      "installedAt": "2026-11-10T05:47:28.777Z",
+      "updatedAt": "2026-11-10T05:47:28.777Z"
+    },
+    "social": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/social/SKILL.md",
+      "skillFolderHash": "f930166e41d6c926206d4a085929122b05aab5f1",
+      "installedAt": "2026-11-10T05:47:28.778Z",
+      "updatedAt": "2026-11-19T01:03:21.355Z",
+      "commit": "73573e94a06a39965978b3fa1f9c1eace8cebc7c"
+    },
+    "video": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
+      "skillPath": "skills/video/SKILL.md",
+      "skillFolderHash": "b0349cfa63294f9b35161ebe201b143eb57daee5",
+      "installedAt": "2026-11-10T05:47:28.778Z",
+      "updatedAt": "2026-11-19T01:03:21.809Z",
+      "commit": "73573e94a06a39965978b3fa1f9c1eace8cebc7c"
+    },
+    "agents-best-practices": {
+      "source": "DenisSergeevitch/agents-best-practices",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/DenisSergeevitch/agents-best-practices.git",
+      "skillPath": "SKILL.md",
+      "skillFolderHash": "da245f8cbfc4c358e8c3cde61dbb703bd40292bc",
+      "installedAt": "2026-11-11T10:24:21.035Z",
+      "updatedAt": "2026-11-11T10:24:21.035Z"
     }
   },
   "dismissed": {

@@ -26,6 +26,11 @@ key. Invocation arguments may name the intended key.
 
 ## Content
 
+Promote first. Each owner statement (verbatim, with its date), reusable lesson, outcome and evidence
+location this session produced that outlives the workstream goes to the authority the repository's
+instructions name for it, in the same session; the entry then links it. Done when nothing that
+outlives the workstream exists only in the entry.
+
 Ground the entry in current evidence: `git status --short --branch`, `git rev-parse HEAD`,
 `git log --oneline -5`, `git worktree list --porcelain`, and only the referenced plans, pull
 requests, or validation results that change the next action. A ticket lookup follows
@@ -33,8 +38,8 @@ requests, or validation results that change the next action. A ticket lookup fol
 Objective (one outcome), State (a snapshot of what is true now and not visible in Git: real-run
 observations, uncommitted progress, what is verified and what is not; rewritten each handoff, citing
 a commit only as evidence for a claim), Next (one concrete
-action), Ruled out (approaches tried or rejected, each with its reason, so a later session starts
-past them), Blocker (or `None`), Decision (only when the next step waits on the owner: the question,
+action), Ruled out (approaches rejected for this workstream, each with its reason, so a later session
+starts past them; a reason that holds beyond the workstream is a lesson, promoted and linked), Blocker (or `None`), Decision (only when the next step waits on the owner: the question,
 each option with its consequence for users or the business, the recommended option, and whether each
 can be undone), Priority (only when
 the owner ranked the work: a number, 1 first, then who ranked it and when; carried unchanged until
@@ -52,6 +57,11 @@ entry, never a bold sub-bullet inside another: each such item this session found
 work gets a new entry in the same write. `## Current State` holds repository facts, `## Standing
 Context` the rules every session honors, `## Retained Context` custody obligations, and `## Durable
 Pointers` pointers; none of them holds owned work.
+
+Read the file through its umbrella: `python3 ~/.agents/skills/board/scripts/memory.py index`
+prints Current State, Standing Context and one routing line per entry with its line range, and
+`memory.py show <key>...` or `show --section <name>` prints exactly the selected entries or
+sections. Open further entries only when a selected one depends on them.
 
 ## Retention
 
@@ -72,8 +82,9 @@ condition. Put dependency context in its active entry; use `## Retained Context`
 custody obligations. Genuine remaining work belongs in Active with one executable next action.
 An optional future release or hypothetical recurrence alone does not justify retention.
 
-Before dropping unique information from ignored memory, verify that an existing evidence owner
-retains it, or keep the minimal necessary fact. Preserve unresolved decisions and private custody
+Before dropping unique information from ignored memory, verify that an existing owner retains
+it; when none does, promote it to the authority the repository names, keeping only the minimal fact
+here when the repository names none. Preserve unresolved decisions and private custody
 locations; pruning memory never authorizes deleting backups, evidence, branches, or production data.
 Dates trigger reassessment, not automatic deletion of unresolved obligations. Remove a retained note
 when its dependency ends or its owner records disposition; if that cannot be established, keep it
@@ -81,8 +92,9 @@ briefly marked unverified. Replace duplicate history rather than appending audit
 
 ## Concurrency
 
-Re-read `MEMORY.md` immediately before writing, and edit by hunk (Edit, apply_patch), never by
-rewriting the whole file. Update or remove only the selected keyed entry and
+Immediately before writing, re-read the umbrella and the entries you will change (`show`, or a
+read of the printed line range), and edit by hunk (Edit, apply_patch), never by rewriting the
+whole file. Update or remove only the selected keyed entry and
 its retained-context note under the retention rule, and add the new entries this session found; repository-wide facts live under `## Current State`. Preserve unrelated entries byte for byte
 unless the user explicitly requested a wider memory cleanup. When the same key now points at a
 contradictory tracker, branch,
@@ -94,5 +106,5 @@ becomes its own keyed entry first.
 ## Done
 
 The selected work has either a minimal resumable entry or has been removed after completion, with
-only justified retained context, and every owned item this session found has its own entry. Unrelated entries remain unchanged. Reply in the
-user's language with the file path, the key, and the next action in two or three sentences.
+only justified retained context, and every owned item this session found has its own entry. Unrelated entries remain unchanged. Reply with the
+file path, the key, and the next action.

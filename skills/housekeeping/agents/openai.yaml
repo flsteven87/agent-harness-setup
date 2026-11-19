@@ -1,4 +1,4 @@
 interface:
   display_name: "Housekeeping"
-  short_description: "Audit and tidy Codex agent artifacts safely"
-  default_prompt: "Use $housekeeping to scan agent artifacts for the current repository and propose safe cleanup actions."
+  short_description: "Clean a repository's agent-facing context end to end"
+  default_prompt: "Use $housekeeping to clean this repository's instruction files, skills, memory, spent docs and local clutter."

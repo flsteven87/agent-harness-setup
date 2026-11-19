@@ -7,6 +7,22 @@ The repository includes task-completion contracts (`skills/endgame`), milestone 
 scripts. Skill instructions describe a workflow; actual permissions and repository delivery
 policy remain authoritative.
 
+## Where to look
+
+- `PROFILE.md` is the working contract both runtimes load: authority, stop conditions,
+  verification and delegation.
+- `scripts/update_external_skills.py` updates each external skill source on its own and restores
+  a failed source to its entry bytes. `scripts/validate_skills.py` validates skill folders.
+- `skills/endgame/scripts/stop_gate.py` and `references/line_break_gate.py` are Stop hooks. The
+  first keeps a session working while contracted work is open; the second blocks a stop after a
+  UI text edit that has no line-break verdict.
+- `codex/rules/default.rules` holds the command safety rules for Codex.
+- `skills/consult` gets a read-only second opinion from the other provider on a frozen artifact.
+- `skills/session-insights` normalizes Claude Code and Codex transcripts into a local SQLite
+  warehouse and reports recurring failures.
+- `skills/ship`, `skills/handoff`, `skills/catchup` and `skills/milestone-dispatch` cover delivery
+  and session continuity.
+
 ## Setup
 
 Read `AGENTS.md` before installing. The expected location is `~/.agents`:

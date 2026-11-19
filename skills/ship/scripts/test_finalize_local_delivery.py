@@ -118,15 +118,15 @@ class FinalizeLocalDeliveryTests(unittest.TestCase):
         self.assertEqual(git(self.repo, "rev-parse", "main"), integrated_head)
         self.assertEqual((self.repo / "notes.md").read_text(), "in progress\n")
 
-    def test_colliding_dirty_file_blocks_sync_and_cleanup_continues(self):
-        base_head, _ = self.integrate_on_remote_only()
+    def test_colliding_dirty_file_is_carried_and_cleanup_continues(self):
+        _, integrated_head = self.integrate_on_remote_only()
         (self.repo / "feature.txt").write_text("local draft\n")
 
         sync = finalizer.execute_plan(self.build_plan(integrated_ref="origin/main"))
 
-        self.assertEqual(sync.status, "blocked")
-        self.assertIn("feature.txt", sync.detail)
-        self.assertEqual(git(self.repo, "rev-parse", "main"), base_head)
+        self.assertEqual(sync.status, "fast_forwarded")
+        self.assertEqual(sync.conflicts, ("feature.txt",))
+        self.assertEqual(git(self.repo, "rev-parse", "main"), integrated_head)
         self.assertEqual((self.repo / "feature.txt").read_text(), "local draft\n")
         self.assertFalse(self.task.exists())
         branches = git(self.repo, "branch", "--format=%(refname:short)").splitlines()

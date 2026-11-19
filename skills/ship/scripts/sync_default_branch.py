@@ -5,11 +5,15 @@ The one implementation of default-branch synchronization, shared by `$ship` exac
 finalization and `$latest`. Behind: fast-forward. Diverged: replay the local-only
 commits onto the target in a temporary worktree, then move the branch with
 `git switch -C`, which carries staged, unstaged and untracked files like any branch
-switch and refuses atomically when one would be overwritten. Every refusal is a
-`blocked` result that leaves the branch as it was.
+switch. When the incoming commits change a dirty file, only those files are stashed,
+the branch moves, and each local edit is three-way merged back onto the new tip;
+conflict markers stay in the file and the stash is kept until they are resolved.
+Every other refusal is a `blocked` result that leaves the branch as it was.
 
 `--exact`, used by `$latest`, preserves an ahead or diverged tip on a retained
-branch before aligning to the target. Ordinary `$ship` callers keep the replay mode.
+branch before aligning to the target, and refuses a target older than the tracked
+remote, which would rewind published commits. Ordinary `$ship` callers keep the
+replay mode.
 """
 from __future__ import annotations
 
@@ -59,7 +63,7 @@ class Worktree:
 class DefaultSync:
     """Relation between the local default branch and the target commit.
 
-    planned status: already_current | fast_forward | rebase | align
+    planned status: already_current | fast_forward | rebase | align | blocked
     executed status: already_current | fast_forwarded | rebased | aligned | blocked
     worktree: the worktree that has the default branch checked out, if any
     """
@@ -70,6 +74,9 @@ class DefaultSync:
     after: str
     detail: str = ""
     preserved_ref: str | None = None
+    carried: tuple[str, ...] = ()
+    conflicts: tuple[str, ...] = ()
+    carry_stash: str | None = None
 
     def as_report(self) -> dict[str, object]:
         return {
@@ -79,6 +86,9 @@ class DefaultSync:
             "after": self.after,
             "detail": self.detail,
             "preserved_ref": self.preserved_ref,
+            "carried": list(self.carried),
+            "conflicts": list(self.conflicts),
+            "carry_stash": self.carry_stash,
         }
 
 
@@ -126,6 +136,14 @@ def is_ancestor(cwd: Path, ancestor: str, descendant: str) -> bool:
             f"git merge-base --is-ancestor failed (exit {result.exit_code}): {result.stdout}"
         )
     return result.exit_code == 0
+
+
+def tracked_remote_tip(cwd: Path, branch: str) -> str | None:
+    """The fetched tip of `branch`'s upstream, when it tracks one."""
+    upstream = git(
+        cwd, "for-each-ref", "--format=%(upstream)", f"refs/heads/{branch}"
+    ).stdout
+    return rev_parse(cwd, upstream) if upstream else None
 
 
 def parse_worktrees(cwd: Path) -> list[Worktree]:
@@ -200,6 +218,11 @@ def plan_default_sync(
         if worktree.branch == default_branch and worktree.path != exclude
     ]
     owner = owners[0].path if owners else None
+    if exact:
+        remote_tip = tracked_remote_tip(repo, default_branch)
+        if remote_tip is not None and not is_ancestor(repo, remote_tip, target):
+            detail = f"target {target} is older than the tracked remote {remote_tip}; fetch and retarget"
+            return DefaultSync("blocked", owner, before, before, detail)
     if exact and before != target and not is_ancestor(repo, before, target):
         preserved_ref = f"refs/heads/retained/{default_branch}-before-latest-{before}"
         return DefaultSync("align", owner, before, target, preserved_ref=preserved_ref)
@@ -319,6 +342,88 @@ def move_owned_branch(worktree: Path, default_branch: str, new_head: str, fast_f
     return git(worktree, "switch", "--no-overwrite-ignore", "-C", default_branch, new_head, check=False)
 
 
+def nul_paths(output: str) -> set[str]:
+    return {path for path in output.split("\0") if path}
+
+
+def dirty_overlap(worktree: Path, before: str, new_head: str) -> list[str]:
+    """Dirty paths (staged, unstaged or untracked) that the incoming commits also change."""
+    incoming = nul_paths(git(worktree, "diff", "--name-only", "-z", before, new_head).stdout)
+    dirty = nul_paths(git(worktree, "diff", "--name-only", "-z", "HEAD").stdout)
+    dirty |= nul_paths(git(worktree, "ls-files", "--others", "--exclude-standard", "-z").stdout)
+    return sorted(incoming & dirty)
+
+
+def blob(worktree: Path, spec: str) -> bytes | None:
+    completed = subprocess.run(["git", "show", spec], cwd=str(worktree), capture_output=True, check=False)
+    return completed.stdout if completed.returncode == 0 else None
+
+
+def merge_back(worktree: Path, stash: str, before: str, new_head: str, path: str, label: str) -> bool:
+    """Three-way merge one stashed local edit onto the new tip; True when it merged cleanly."""
+    ours = blob(worktree, f"{stash}:{path}")
+    if ours is None:
+        ours = blob(worktree, f"{stash}^3:{path}")
+    base = blob(worktree, f"{before}:{path}")
+    theirs = blob(worktree, f"{new_head}:{path}")
+    target = worktree / path
+    if ours is None or base is None or theirs is None:
+        # An add or delete on either side has no line merge: keep the local edit for review.
+        if ours is None:
+            target.unlink(missing_ok=True)
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(ours)
+        return False
+    with tempfile.TemporaryDirectory(prefix="default-sync-carry-") as temporary:
+        files = []
+        for name, content in (("local", ours), ("base", base), ("incoming", theirs)):
+            file = Path(temporary) / name
+            file.write_bytes(content)
+            files.append(str(file))
+        merged = subprocess.run(
+            ["git", "merge-file", "-p", "-L", "local", "-L", before[:12], "-L", label, *files],
+            cwd=str(worktree), capture_output=True, check=False,
+        )
+    if merged.returncode < 0 or merged.returncode > 127:
+        raise SafetyError(f"git merge-file failed for {path}: {merged.stderr.decode(errors='replace')}")
+    target.write_bytes(merged.stdout)
+    return merged.returncode == 0
+
+
+def carry_dirty_overlap(
+    worktree: Path, default_branch: str, before: str, new_head: str, fast_forward: bool, paths: list[str]
+) -> tuple[CommandResult, tuple[str, ...], str | None]:
+    """Stash only `paths`, move the branch, then merge each local edit back onto the new tip.
+
+    Returns the move result, the paths left with conflict markers, and the stash kept for them.
+    A move that still fails restores the stash and changes nothing.
+    """
+    previous = git(worktree, "rev-parse", "--verify", "--quiet", "refs/stash", check=False).stdout
+    git(
+        worktree, "stash", "push", "--include-untracked",
+        "-m", f"default-sync carry {before[:12]}..{new_head[:12]}", "--", *paths,
+    )
+    stash = rev_parse(worktree, "refs/stash")
+    if stash == previous:
+        raise SafetyError("git stash push recorded nothing for the overlapping paths")
+    result = move_owned_branch(worktree, default_branch, new_head, fast_forward)
+    if rev_parse(worktree, f"refs/heads/{default_branch}") == before:
+        restored = git(worktree, "stash", "pop", check=False)
+        if restored.exit_code != 0:
+            raise SafetyError(f"move refused and stash {stash} did not restore: {restored.stdout}")
+        return result, (), None
+    conflicts = tuple(
+        path for path in paths if not merge_back(worktree, stash, before, new_head, path, default_branch)
+    )
+    if conflicts:
+        return result, conflicts, stash
+    if rev_parse(worktree, "stash@{0}") != stash:
+        raise SafetyError(f"stash {stash} is no longer stash@{{0}}; drop it by hand after review")
+    git(worktree, "stash", "drop", "stash@{0}")
+    return result, (), None
+
+
 def sync_default_branch(
     repo: Path,
     default_branch: str,
@@ -328,7 +433,7 @@ def sync_default_branch(
     replayed: str | None = None,
 ) -> DefaultSync:
     """Carry out a planned sync. A refusal returns `blocked` and leaves the branch as it was."""
-    if sync.status == "already_current":
+    if sync.status in ("already_current", "blocked"):
         return sync
     ref = f"refs/heads/{default_branch}"
 
@@ -382,11 +487,29 @@ def sync_default_branch(
     # The replay can take a while; the branch must still be where it was planned before it moves.
     unchanged()
     detail = sync.detail
+    carried: tuple[str, ...] = ()
+    conflicts: tuple[str, ...] = ()
+    carry_stash = None
     if sync.worktree is not None:
-        result = move_owned_branch(sync.worktree, default_branch, new_head, sync.status == "fast_forward")
+        fast_forward = sync.status == "fast_forward"
+        result = move_owned_branch(sync.worktree, default_branch, new_head, fast_forward)
         observed = rev_parse(repo, ref)
         if observed == sync.before and result.exit_code != 0:
-            return blocked(sync, result.stdout)
+            paths = dirty_overlap(sync.worktree, sync.before, new_head)
+            if not paths:
+                return blocked(sync, result.stdout)
+            result, conflicts, carry_stash = carry_dirty_overlap(
+                sync.worktree, default_branch, sync.before, new_head, fast_forward, paths
+            )
+            observed = rev_parse(repo, ref)
+            if observed == sync.before:
+                return blocked(sync, result.stdout)
+            carried = tuple(paths)
+            if conflicts:
+                detail = (
+                    f"{detail}; conflict markers in {', '.join(conflicts)}; "
+                    f"original edits kept in stash {carry_stash}"
+                ).lstrip("; ")
         if result.exit_code != 0:
             # A hook's exit status becomes Git's, after the branch already moved.
             detail = f"{detail}; git exited {result.exit_code} after moving: {result.stdout}".lstrip("; ")
@@ -396,7 +519,9 @@ def sync_default_branch(
     if observed != new_head:
         raise SafetyError(f"{default_branch} moved during sync: observed {observed}")
     status = {"fast_forward": "fast_forwarded", "align": "aligned"}.get(sync.status, "rebased")
-    return DefaultSync(status, sync.worktree, sync.before, observed, detail, sync.preserved_ref)
+    return DefaultSync(
+        status, sync.worktree, sync.before, observed, detail, sync.preserved_ref, carried, conflicts, carry_stash
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:

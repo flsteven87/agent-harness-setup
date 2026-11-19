@@ -54,19 +54,25 @@ action is task-scoped. Re-run the same command with `--execute`; the helper reva
 ### Default-branch sync
 
 `scripts/sync_default_branch.py` is the one implementation that brings local main up to a commit;
-this helper and `$latest` both run it. `$ship` uses the default ancestry-based mode; `$latest` uses
-`--exact` to preserve local-only commits on the reported retained ref and make main equal its fetched
-target. The `align` preview becomes `aligned` after execution, with the old OID in `preserved_ref`;
-this does not change `$ship`'s completion criterion. Dirty files in the primary checkout (staged, unstaged,
-untracked) ride along like any branch switch, so they never block a sync unless the incoming
-commits change the same file or would overwrite an ignored one. The report's `default_branch_sync` layer records what happened:
+this helper and `$latest` both run it. `$ship` uses the default ancestry-based mode, which replays
+local-only commits onto the target; `$latest` adds `--exact`, which keeps local-only commits on a
+retained ref (`preserved_ref`) and makes main equal the target.
+
+Dirty files in the primary checkout (staged, unstaged, untracked) are carried across the move. Files
+the incoming commits leave alone ride along like any branch switch. Files they also change are
+stashed alone, the branch moves, and each local edit is three-way merged back (`carried`); carried
+edits return unstaged. A file that cannot merge cleanly keeps conflict markers (`conflicts`) and its
+original edit stays in `carry_stash` until the caller resolves both intents and drops that stash.
+The report's `default_branch_sync` layer records what happened:
 
 | `status` | Meaning | Next action |
 |---|---|---|
-| `fast_forwarded` | Local default was behind and now equals the integration commit; `before`/`after` carry both OIDs. | None. |
-| `rebased` | Local default held local-only commits; they were replayed onto the integration commit. | None. |
-| `already_current` | Local default already contained the integration commit. | None. |
-| `blocked` | Git refused; `detail` names the dirty file the incoming commits change, the conflicting file, or the Git operation in progress, and the branch is unchanged. | Report the exact file and OIDs as the one remaining sync action for the owner of that file. |
+| `fast_forwarded` | Local default was behind and now equals the target; `before`/`after` carry both OIDs. | None. |
+| `rebased` | Local-only commits were replayed onto the target. | None. |
+| `aligned` | `--exact`: main equals the target; `preserved_ref` holds the old tip. | Keep the preserved ref. |
+| `already_current` | Local default already contained the target. | None. |
+| any of the above with `conflicts` | The branch moved; the listed files hold conflict markers and `carry_stash` keeps the original edits. | Resolve from both intents, confirm `git diff --check` is clean and every stashed hunk survives, then drop `carry_stash`; stop only for an owner product call. |
+| `blocked` | Git refused and the branch is unchanged; `detail` names the ignored file the move would overwrite, the conflicting local commit, the preservation-ref collision, or the Git operation in progress. | Report the exact file, ref or operation and OIDs as the one remaining sync action. |
 
 A `blocked` sync never stops branch and worktree cleanup; report it as its own layer.
 

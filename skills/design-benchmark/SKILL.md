@@ -44,7 +44,7 @@ loop.
 
 Write each brief from [`references/brief.md`](references/brief.md): an owned question,
 exclusions, source families, record unit, output path. Launch the tracks together as
-independent read-only research subagents on the strongest configured model (in Claude Code, `general-purpose` on `model: opus`), and name the shared browser tools they leave to you.
+independent read-only research subagents on the strongest configured model (in Claude Code, `general-purpose` with `model` set to the most capable option the Agent tool offers), and name the shared browser tools they leave to you.
 While they run, own the baseline: the claim-comparison structure for step 3 and any measurement
 only the main session can take.
 

@@ -15,7 +15,7 @@ Each step is idempotent and never overwrites a file it does not own:
    (Codex does not apply a rules file reached through a symlink). A copy is refreshed only while it
    still equals some committed version of its source, so a host edit is reported, never lost. The
    keys in codex/config.base.toml are merged into ~/.codex/config.toml, leaving the keys Codex owns.
-4. ~/.local/bin gets the account-neutral gh wrapper and the Code Review Graph launchers.
+4. ~/.local/bin gets the account-neutral gh wrapper.
 
 A path that already holds different content is reported as a conflict and left alone; a file with
 identical content becomes the link. ``--check`` reports drift without writing. The exit code is 0
@@ -42,14 +42,6 @@ CLAUDE = HOME / ".claude"
 CODEX = HOME / ".codex"
 CLAUDE_SETUP_URL = "https://github.com/flsteven87/claude-code-setup.git"
 REQUIRED_TOOLS = ("git", "uv", "npx", "claude", "codex", "trash")
-CRG_LAUNCHERS = (
-    "code-review-graph-readonly",
-    "crg-isolated-build",
-    "crg-lifecycle",
-    "crg-safe-refresh",
-    "crg-worktree-attach",
-    "crg-writer-supervisor",
-)
 
 
 @dataclass
@@ -70,13 +62,10 @@ def run(args: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess
 
 
 def links() -> dict[Path, Path]:
-    pairs = {
+    return {
         CODEX / "AGENTS.md": AGENTS / "PROFILE.md",
         HOME / ".local/bin/gh": AGENTS / "bin/gh",
     }
-    for name in CRG_LAUNCHERS:
-        pairs[HOME / ".local/bin" / name] = AGENTS / "skills/use-code-review-graph/scripts" / name
-    return pairs
 
 
 def copies() -> dict[Path, Path]:

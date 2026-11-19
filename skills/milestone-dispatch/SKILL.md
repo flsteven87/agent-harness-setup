@@ -57,7 +57,13 @@ work with one coherent interface and acceptance surface. Use `$codebase-design` 
 needs investigation. Adjacent findings stay with their named owner rather than expanding the task.
 
 Dispatch every independent ready milestone in the same pass, each with one writer, branch, worktree,
-and non-overlapping ticket ownership; hold back only for a stated dependency. Give shared schema/API
+PR, and non-overlapping ticket ownership; hold back only for a stated dependency.
+Keep PR ownership separate from CI scheduling. When current runs show queued CI jobs or the user
+asks to test multiple PRs together, read [shared CI](references/shared-ci.md) before choosing the delivery route. Preserve
+separate PRs; use a repository-supported batch queue when available. Agent communication alone does
+not turn separate PR checks into one verified run.
+
+Give shared schema/API
 changes one owner; serialize work that needs them, or place a coherent dependency chain under one
 receiver. A prerequisite must exist on the selected base before dependent work starts. Keep
 unavailable prerequisites undispatched with their exact readiness condition, and record that condition
@@ -71,9 +77,11 @@ single launch is blocked. Runtime lineage does not choose the Git base; prerequi
 ## Dispatcher completion
 
 A Plan is complete when each candidate has a grounded outcome, owning set, base/prerequisites,
-acceptance gate, and reason to start or defer.
+acceptance gate, and reason to start or defer. When shared CI is requested, also identify its existing
+repository owner and evidence contract, or state the missing CI capability separately from dispatch.
 
-A Dispatch is complete when each authorized ready assignment has one verified worktree/agent handle,
+A Dispatch is complete when each authorized ready assignment has passed its
+[cold read](references/handoff-contract.md#cold-read) and has one verified worktree/agent handle,
 proved launch configuration, and one accepted prompt delivery containing the receiver's full terminal
 contract. Give the user those identifiers and any deferred assignment's exact next action. A launch
 receipt proves launch, not implementation or merge. Preserve uncertain handles and recover readiness

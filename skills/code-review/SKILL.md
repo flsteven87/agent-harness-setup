@@ -8,7 +8,7 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 - **Standards**: does the code conform to this repo's documented coding standards?
 - **Spec**: does the code faithfully implement the originating issue / spec?
 
-Both axes run as **independent read-only reviewers** so they don't pollute each other's context, then this skill aggregates their findings.
+Both axes run as **independent read-only reviewers**, each in a fresh context window, so they don't pollute each other's context. This skill aggregates their findings.
 
 Read the repository's issue-tracker workflow when a linked issue supplies the spec. A local or
 user-supplied spec needs no tracker setup.

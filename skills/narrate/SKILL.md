@@ -34,7 +34,7 @@ An explanation request alone does not create an approval gate; reuse decisions a
 
 ## Choose the presentation
 
-Default to a few connected paragraphs in the user's language, readable within one screen.
+Default to a few connected paragraphs, readable within one screen.
 Use the situation, cause, consequence, and next implication as a reasoning guide, not mandatory
 headings. Scale detail to the reader's request.
 

@@ -194,4 +194,3 @@ prefix_rule(pattern=["git", ["status", "rev-parse", "ls-remote", "log", "diff", 
 prefix_rule(pattern=["git", "worktree", "list"], decision="allow")
 prefix_rule(pattern=["gh", "pr", ["view", "checks", "list", "diff"]], decision="allow")
 prefix_rule(pattern=["gh", "run", ["view", "watch", "list"]], decision="allow")
-prefix_rule(pattern=["crg-lifecycle", "enqueue"], decision="allow")

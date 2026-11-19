@@ -20,6 +20,10 @@ Give the receiver enough context to finish without the dispatcher or the precedi
   freedom. Distinguish required behavior from implementation suggestions.
 - **Acceptance:** normal behavior and each named failure/concurrency risk, relevant repository checks,
   and required observed UI/runtime outcomes. Discover current commands and counts.
+- **Shared CI, when configured:** the repository's batch queue contract, admission conditions,
+  durable queue owner/handle, and proof linking this PR's exact head to the tested candidate. The
+  receiver retains its owning tickets and cleanup; resume delivery from the queue receipt instead
+  of starting a competing merge driver. Read [shared CI](shared-ci.md) when shared CI applies.
 - **Authority and endpoint:** the authority block below with concrete values, the primary checkout
   path, and the endpoint: the receiver delivery ownership below unless the user narrowed it. Include
   any repository binding for asynchronous staging and its automation owner/receipt location.
@@ -27,9 +31,28 @@ Give the receiver enough context to finish without the dispatcher or the precedi
   provided and authorized. A human blocker needs the exact target, prepared change, evidence, and next
   action; routine progress needs no dispatcher reply.
 
-The assignment is ready when a fresh receiver can identify the outcome, ownership, base, constraints,
-endpoint, acceptance evidence, and finalization duties. Link this reference's receiver ownership in
-it. A local commit or successful test run is not the default endpoint.
+Link this reference's receiver ownership in the assignment. A local commit or successful test run is
+not the default endpoint. The assignment is ready when its cold read leaves no open question.
+
+### Cold read
+
+The dispatcher writes with the whole conversation in mind and cannot see what the assignment leaves
+unsaid; the receiver starts with only the file. Before launch, give each assignment one cold read: a
+fresh read-only subagent with no forked history, all of a batch in parallel. Pass it only the
+repository path, the base commit, the assignment file, and this section; it reads the repository's
+instructions and source at that base, as the receiver will, and returns:
+
+1. **Paraphrase:** the outcome, owned paths, base, acceptance gate, and endpoint in its own words.
+   A paraphrase that differs from the dispatcher's intent is a finding.
+2. **Open questions:** each question the receiver would have to put to the dispatcher or the owner
+   before finishing, with source evidence: a file the outcome must touch that ownership excludes or
+   gives to another writer, a premise the source contradicts, an absent prerequisite, an acceptance
+   check that cannot pass from the base as worded (existing failures included), or a repository rule
+   for tickets, PRs, or review the assignment omits. Choices inside the stated design freedom belong
+   to the receiver.
+
+Settle every question in the assignment in one pass, then launch without a second cold read. A
+question only the owner can settle holds that assignment undispatched as a real stop; launch the rest.
 
 ### Authority carried to the receiver
 
@@ -65,11 +88,17 @@ verified and reused.
    triggers, or verify asynchronous staging custody under `$ship` when the repository explicitly
    enables it. Explicit deploy/live endpoints retain observation. Manual deployment and
    production-data changes keep their own gates.
+   When the repository's supported batch queue has custody, follow
+   [shared CI](shared-ci.md#use-an-existing-batch-contract) and `$ship`'s external-pipeline entry
+   contract instead of independently merging or updating the base. Queue admission, candidate
+   updates, required checks, and merge ordering follow that repository contract; the receiver resumes
+   ordinary post-merge delivery only from its verified merge receipt.
 3. **Reconcile owning tickets** (`$ship`'s work-item synchronization). Close only items whose full
    acceptance is met; merge alone proves neither deployment nor customer-visible acceptance.
 4. **Finalize from the live session** (`$ship`'s exact finalization with `--preserve-worktree`, run
    from the primary checkout). It brings local main up to the merge, replaying any local-only commits
-   and keeping the primary checkout's dirty files, deletes the task branch, and detaches the worktree.
+   and carrying the primary checkout's dirty files (resolve any `conflicts` it reports), deletes the
+   task branch, and detaches the worktree.
    A `blocked` sync names the file or Git operation as the one remaining sync action.
 5. **Checkpoint** (`$handoff` in the primary checkout). Write the key's next state: the workstream's
    next action when it continues, including each deferred milestone's readiness condition, or remove
@@ -146,7 +175,8 @@ python3 "$skill_dir/scripts/dispatch.py" --repo <primary checkout> --name <workt
   [--base <resolved base ref>] [--agent claude|codex] [--model <model>] [--effort <effort>] [--service-tier <Codex tier>]
 ```
 
-It creates the Orca worktree with Orca's setup skipped (the receiver runs the repository's setup
+It refuses, creating nothing, while 15 agent terminals already run on this machine (`MAX_LIVE_AGENTS`).
+Otherwise it creates the Orca worktree with Orca's setup skipped (the receiver runs the repository's setup
 itself), shows the worktree and its terminal in Orca under the label so the owner can tell what was
 dispatched (the name stays the ASCII branch and path), closes the fallback shell Orca opened (nothing has run in it, since the worktree is new and
 setup is skipped; any agent or second terminal stops the dispatch), starts the receiver through
