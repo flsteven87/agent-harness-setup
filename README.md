@@ -76,7 +76,8 @@ research uses the newest stable Luna at max. Milestone dispatch selects Astra at
 Run `bash ~/.claude/automations/daily-dev-update/run.sh` to refresh just the installed model
 defaults and roles, or schedule that command locally. No scheduler is installed.
 Add `--include-orca` to bootstrap or the refresh command only to opt into managing all
-local Orca Codex accounts, including their ChatGPT login mode, reasoning and service tier.
+local Orca Codex accounts, including their ChatGPT login mode and reasoning effort.
+Native Codex uses the shared service tier. Orca keeps its own speed selection per account.
 The direct API allowlist is separate from subscription worker selection. If catalogs
 disagree or only older models are available, refresh the affected CLI catalogs first.
 

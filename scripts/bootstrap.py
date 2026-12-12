@@ -187,6 +187,9 @@ def sync_codex_config(report: Report, *, home: Path | None = None,
         base["model"] = model
     if models_only:
         base = {key: base[key] for key in ("model", "model_reasoning_effort", "service_tier", "forced_login_method")}
+        if home is not None and home != CODEX:
+            # Orca persists the active account's speed selection independently.
+            base.pop("service_tier")
     merge_table(live, base, f"{path}: " if models_only else "", report)
     after = tomlkit.dumps(live)
     if report.check or after == before:

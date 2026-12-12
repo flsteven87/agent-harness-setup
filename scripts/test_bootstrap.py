@@ -183,6 +183,19 @@ class BootstrapTests(unittest.TestCase):
         created = tomlkit.parse((self.home / ".codex/config.toml").read_text())
         self.assertEqual(created["forced_login_method"], "chatgpt")
 
+    def test_orca_retains_its_speed_while_native_uses_the_shared_tier(self):
+        source = Path(__file__).resolve().parents[1] / "codex/config.base.toml"
+        shutil.copyfile(source, bootstrap.AGENTS / "codex/config.base.toml")
+        for home, tier in ((bootstrap.CODEX, "default"), (self.home / "account", "fast")):
+            home.mkdir()
+            config = home / "config.toml"
+            config.write_text('service_tier = "fast"\n')
+            bootstrap.sync_codex_config(bootstrap.Report(check=False), home=home, models_only=True)
+            values = tomlkit.parse(config.read_text())
+            self.assertEqual(values["service_tier"], tier)
+            self.assertEqual(values["model"], "gpt-6.3-astra")
+            self.assertEqual(values["model_reasoning_effort"], "medium")
+
     def test_models_only_tracks_new_releases_and_preserves_host_config(self):
         source = Path(__file__).resolve().parents[1] / "codex"
         shutil.copytree(source, bootstrap.AGENTS / "codex", dirs_exist_ok=True)
