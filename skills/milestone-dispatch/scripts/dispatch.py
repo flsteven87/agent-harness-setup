@@ -95,7 +95,8 @@ def dispatch(
     where `name` stays the ASCII branch and path."""
     if agent != "codex" and service_tier is not None:
         raise LaunchError("service tier 只適用於 Codex。", retry=True)
-    model = model or ("gpt-6.1-sol" if agent == "codex" else "opus")
+    if agent == "claude" and not model:
+        model = "opus"
     listing = orca("terminal", "list", retry=True)
     if listing.get("truncated"):
         raise LaunchError("Orca 的終端清單不完整，無法確認目前有幾個 agent 在跑；先到 Orca 看一下。", retry=True)
@@ -127,7 +128,7 @@ def dispatch(
 
 
 def _start(
-    name: str, path: str, selector: str, assignment: str, goal: str, agent: str, model: str, effort: str, title: str,
+    name: str, path: str, selector: str, assignment: str, goal: str, agent: str, model: str | None, effort: str, title: str,
     service_tier: str | None = None,
 ) -> dict:
     """Everything after the worktree exists; the caller attaches the worktree to any failure."""
@@ -145,7 +146,9 @@ def _start(
         if terminals and time.monotonic() > deadline:
             raise LaunchError(f"新 worktree「{name}」的預設終端機關不掉，已保留不動；先到 Orca 看一下。")
     launch_command = [sys.executable, str(YOLO_LAUNCHER), "--worktree", selector, "--agent", agent,
-                      "--model", model, "--effort", effort, "--title", title]
+                      "--effort", effort, "--title", title]
+    if model:
+        launch_command += ["--model", model]
     if agent == "codex":
         launch_command += ["--service-tier", service_tier or "fast"]
     launched = subprocess.run(
@@ -194,7 +197,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--goal", required=True, help="the /goal line: the milestone's ENDGAME CONTRACT, under 4,000 characters")
     parser.add_argument("--base", default="", help="base ref when prerequisites require one (default: Orca's default base)")
     parser.add_argument("--agent", choices=("claude", "codex"), default="codex")
-    parser.add_argument("--model", help="Provider model (default: gpt-6.1-sol for Codex, opus for Claude)")
+    parser.add_argument("--model", help="Provider model (default: latest stable Astra in the Codex terminal, opus for Claude)")
     parser.add_argument("--effort", default="medium")
     parser.add_argument("--service-tier", help="Codex service tier (default: fast)")
     args = parser.parse_args(argv)

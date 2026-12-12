@@ -29,3 +29,12 @@ node_modules/
 *.pem
 *.p12
 *.pfx
+
+# Runtime-only Claude state
+/claude/automations/**/memory.md
+/claude/automations/**/results/
+/claude/automations/**/logs/
+/claude/settings.local.json
+/claude/.credentials*
+/claude/projects/
+/claude/sessions/

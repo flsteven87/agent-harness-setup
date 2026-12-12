@@ -48,6 +48,12 @@ class AgentCommandTests(unittest.TestCase):
                 command, _ = MODULE.build_agent_command(agent)
                 self.assertIn(expected, command)
 
+    def test_default_model_is_resolved_in_the_receiving_shell(self):
+        command, _ = MODULE.build_agent_command("codex")
+        self.assertIn("$HOME/.agents/scripts/codex_models.py", command)
+        self.assertIn(' && codex ', command)
+        self.assertTrue(command.endswith('--model "$worker_model"'))
+
     def test_codex_command_overrides_attended_global_defaults(self) -> None:
         command, autonomy = MODULE.build_agent_command("codex", "gpt-5.6", "high")
 
@@ -60,7 +66,7 @@ class AgentCommandTests(unittest.TestCase):
         self.assertEqual(autonomy["sandbox"], "danger-full-access")
 
     def test_codex_service_tier_can_be_overridden(self) -> None:
-        command, _ = MODULE.build_agent_command("codex", "gpt-6-sol", "medium", "default")
+        command, _ = MODULE.build_agent_command("codex", "gpt-6.3-astra", "medium", "default")
         self.assertIn("service_tier=\"default\"", command)
         self.assertNotIn("service_tier=\"fast\"", command)
 

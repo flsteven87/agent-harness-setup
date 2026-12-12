@@ -159,7 +159,7 @@ terminal. Zero human touches holds only while the receiver's runtime lives and n
 
 Treat agent, model, reasoning effort, service tier, autonomy, Git base, and runtime placement as separate choices.
 An explicit user choice overrides only the dimension it names. Otherwise launch Codex
-(`codex`) with the launcher's default model, `medium` effort, and `fast` service tier (`service_tier="fast"`), as a YOLO
+(`codex`) with the receiving terminal's newest stable Astra, `medium` effort, and `fast` service tier (`service_tier="fast"`), as a YOLO
 receiver. **YOLO** means the agent works autonomously to the authorized boundary; it adds no delivery
 or external authority. An explicit request for attended approvals, or a host or repository policy
 that disallows YOLO, overrides the default: stop before launch and return that gate.

@@ -522,7 +522,7 @@ class IntegrityAndPluginTests(unittest.TestCase):
         self.assertFalse(any("update" in args or "upgrade" in args or args[0] == "bash" for args in calls))
 
     def test_manual_wrapper_propagates_updater_failure(self):
-        wrapper = Path.home() / ".claude/bin/update-all.sh"
+        wrapper = Path(__file__).resolve().parents[1] / "claude/bin/update-all.sh"
         if not wrapper.exists():
             self.skipTest("Claude wrapper not installed")
         fake = self.root / "uv"

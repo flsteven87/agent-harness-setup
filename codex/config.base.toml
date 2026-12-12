@@ -1,7 +1,7 @@
 # Shared Codex settings. scripts/bootstrap.py merges these keys into ~/.codex/config.toml and
 # replaces {HOME} with the host's home directory. Codex owns the rest of that file: trusted
 # projects, plugins, hook trust, marketplaces, desktop state, and host app paths.
-model = "gpt-6.1-sol"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "medium"
 forced_login_method = "chatgpt"
 personality = "pragmatic"

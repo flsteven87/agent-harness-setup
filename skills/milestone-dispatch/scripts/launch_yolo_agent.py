@@ -124,7 +124,12 @@ def build_agent_command(
     else:
         raise ValueError("agent must be one of: codex, claude")
 
-    return shlex.join(argv), autonomy
+    command = shlex.join(argv)
+    if agent == "codex" and not checked_model:
+        # Resolve inside the receiver so its CLI and subscription select the model.
+        command = ('worker_model="$(uv run --no-project python "$HOME/.agents/scripts/codex_models.py")"'
+                   ' && ' + command + ' --model "$worker_model"')
+    return command, autonomy
 
 
 def _default_runner(argv: Sequence[str], timeout_seconds: float) -> subprocess.CompletedProcess[str]:

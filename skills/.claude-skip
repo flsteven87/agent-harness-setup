@@ -2,7 +2,7 @@
 # code-review: Claude's built-in /code-review owns that name; the profile's $code-review
 #   resolution reads ~/.agents/skills/code-review/SKILL.md directly.
 code-review
-# ship: ~/.claude/commands/ship.md is the Claude adapter for /ship.
+# ship: ~/.claude/commands/deliver.md invokes shared delivery as /deliver.
 ship
 # playwright: Claude drives browsers through the Playwright MCP.
 playwright

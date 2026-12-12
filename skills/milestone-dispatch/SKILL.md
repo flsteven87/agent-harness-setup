@@ -17,7 +17,7 @@ Inspect and recommend while leaving code, worktrees, agents, and trackers unchan
 
 **Dispatch** applies to an explicit request to launch, assign, or hand work to worktree agents.
 Read [the assignment contract](references/handoff-contract.md) before preparing prompts or launching.
-Default to Codex with the launcher's default model (`scripts/dispatch.py`), `medium` reasoning effort, and `fast` service tier.
+Default to Codex with the receiving terminal's newest stable Astra (`scripts/dispatch.py`), `medium` reasoning effort, and `fast` service tier.
 Honor explicit user overrides for the dimensions they name.
 By default, assign the receiver implementation, checks, local commits, PR creation and merge to the
 repository's default branch, exact owning-ticket updates, fast-forward of local main through `$ship`

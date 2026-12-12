@@ -67,10 +67,11 @@ class DispatchTest(unittest.TestCase):
             result = dispatch.dispatch("/s", "slug-0930-1012", "# Assignment", "/goal Do it.", **kwargs)
         return result, orca_calls, tmp
 
-    def test_default_receiver_is_codex_61_sol_medium_fast(self) -> None:
+    def test_default_receiver_is_receiver_selected_astra_medium_fast(self) -> None:
         self.run_dispatch(ACCEPTED)
         command = self.launch_commands[0]
-        for flag, value in (("--agent", "codex"), ("--model", "gpt-6.1-sol"),
+        self.assertNotIn("--model", command)
+        for flag, value in (("--agent", "codex"),
                             ("--effort", "medium"), ("--service-tier", "fast")):
             self.assertEqual(command[command.index(flag) + 1], value)
 

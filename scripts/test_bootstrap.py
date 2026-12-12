@@ -1,12 +1,14 @@
+import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import bootstrap
 import tomlkit
 
-BASE = """model = "gpt-6.1-sol"
+BASE = """model = "gpt-6.3-astra"
 forced_login_method = "chatgpt"
 
 [features]
@@ -49,6 +51,59 @@ class BootstrapTests(unittest.TestCase):
         self.target = bootstrap.AGENTS / "PROFILE.md"
         self.target.write_text("profile\n")
 
+    def prepare_claude(self):
+        source = Path(__file__).resolve().parents[1]
+        self.claude = self.home / ".claude"
+        self.enterContext(patch.object(bootstrap, "CLAUDE", self.claude))
+        shutil.copytree(source / "claude", bootstrap.AGENTS / "claude")
+        skills = bootstrap.AGENTS / "skills"
+        skills.mkdir()
+        shutil.copyfile(source / "skills/.claude-skip", skills / ".claude-skip")
+        for name in ("handoff", "ship"):
+            (skills / name).mkdir()
+            (skills / name / "SKILL.md").touch()
+
+    def test_claude_one_checkout_preserves_local_state(self):
+        self.prepare_claude()
+        preview = bootstrap.Report(check=True)
+        bootstrap.sync_claude(preview)
+        self.assertTrue(preview.drift)
+        self.assertFalse(self.claude.exists())
+        with patch.object(bootstrap, "install_claude_plugins") as plugins:
+            report = bootstrap.Report(check=False)
+            bootstrap.sync_claude(report)
+            self.assertFalse(report.conflicts)
+            plugins.assert_called_once()
+            self.assertFalse((self.claude / ".git").exists())
+            self.assertTrue((self.claude / "skills/handoff").is_symlink())
+            self.assertFalse((self.claude / "skills/ship").exists())
+            for name in ("commands/deliver.md", "hooks/pre_bash_guard.py", "CLAUDE.md", "setup.sh"):
+                self.assertEqual((self.claude / name).resolve(), (bootstrap.AGENTS / "claude" / name).resolve())
+            settings = self.claude / "settings.json"
+            self.assertFalse(settings.is_symlink())
+            settings.write_text('{"theme":"local"}')
+            bootstrap.sync_claude(report)
+            plugins.assert_called_once()
+            self.assertEqual(settings.read_text(), '{"theme":"local"}')
+            self.assertNotEqual((bootstrap.AGENTS / "claude/settings.json").read_bytes(), settings.read_bytes())
+            check = bootstrap.Report(check=True)
+            bootstrap.sync_claude(check)
+            self.assertFalse(check.drift or check.conflicts)
+
+    def test_claude_checkout_or_conflicting_hook_blocks_links(self):
+        self.prepare_claude()
+        for name in (".git", "hooks/pre_bash_guard.py"):
+            with self.subTest(name=name):
+                path = self.claude / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("preserve")
+                report = bootstrap.Report(check=False)
+                bootstrap.sync_claude(report)
+                self.assertTrue(report.conflicts)
+                self.assertFalse((self.claude / "CLAUDE.md").exists())
+                self.assertEqual(path.read_text(), "preserve")
+                path.unlink()
+
     def test_missing_path_becomes_a_relative_link(self) -> None:
         path = self.home / ".codex/AGENTS.md"
         report = bootstrap.Report(check=False)
@@ -84,7 +139,7 @@ class BootstrapTests(unittest.TestCase):
         text = config.read_text()
         merged = tomlkit.parse(text)
         self.assertIn("# Codex-owned comment", text)
-        self.assertEqual(merged["model"], "gpt-6.1-sol")
+        self.assertEqual(merged["model"], "gpt-6.3-astra")
         self.assertEqual(merged["forced_login_method"], "chatgpt")
         self.assertEqual(merged["notify"], ["host-app"])
         self.assertTrue(merged["features"]["goals"])
@@ -103,6 +158,55 @@ class BootstrapTests(unittest.TestCase):
         bootstrap.sync_codex_config(bootstrap.Report(check=False))
         created = tomlkit.parse((self.home / ".codex/config.toml").read_text())
         self.assertEqual(created["forced_login_method"], "chatgpt")
+
+    def test_models_only_tracks_new_releases_and_preserves_host_config(self):
+        source = Path(__file__).resolve().parents[1] / "codex"
+        shutil.copytree(source, bootstrap.AGENTS / "codex", dirs_exist_ok=True)
+        native = self.home / ".codex"
+        account = self.home / "Library/Application Support/orca/codex-accounts/test/home"
+        for home in (native, account):
+            home.mkdir(parents=True)
+            (home / "config.toml").write_text(LIVE)
+        rows = [{"slug": slug, "visibility": "list"} for slug in
+                ("gpt-9.10-astra", "gpt-9.9-astra", "gpt-9-luna", "gpt-10-luna-preview")]
+        with patch("bootstrap.catalog", return_value=rows), patch("pathlib.Path.home", return_value=self.home):
+            bootstrap.sync_models(bootstrap.Report(check=False), models_only=True)
+            self.assertEqual((account / "config.toml").read_text(), LIVE)
+            report = bootstrap.Report(check=True)
+            bootstrap.sync_models(report, models_only=True, include_orca=True)
+            self.assertTrue(report.drift)
+            self.assertTrue((native / "agents").exists())
+            for major in (9, 10):
+                rows.extend({"slug": f"gpt-{major}-{family}", "visibility": "list"} for family in ("astra", "luna"))
+                report = bootstrap.Report(check=False)
+                bootstrap.sync_models(report, models_only=True, include_orca=True)
+                self.assertEqual(report.conflicts, [])
+                astra = "gpt-9.10-astra" if major == 9 else "gpt-10-astra"
+                for home in (native, account):
+                    config = tomlkit.parse((home / "config.toml").read_text())
+                    self.assertEqual(config["model"], astra)
+                    self.assertEqual(config["forced_login_method"], "chatgpt")
+                    self.assertEqual(config["notify"], ["host-app"])
+                    self.assertNotIn("approval_policy", config)
+                for role, slug, effort in (("researcher", f"gpt-{major}-luna", "max"), ("explorer", astra, "low")):
+                    agent = tomlkit.parse((native / f"agents/{role}.toml").read_text())
+                    self.assertEqual((agent["model"], agent["model_reasoning_effort"]), (slug, effort))
+            with self.assertRaisesRegex(RuntimeError, "gpt-10-astra"):
+                with patch("bootstrap.catalog", return_value=rows[:3]):
+                    bootstrap.sync_models(bootstrap.Report(check=False), models_only=True, include_orca=True)
+            self.assertEqual(tomlkit.parse((native / "config.toml").read_text())["model"], "gpt-10-astra")
+
+    def test_inconsistent_catalogs_leave_roles_and_settings_untouched(self):
+        other = self.home / "Library/Application Support/orca/codex-accounts/other/home/config.toml"
+        other.parent.mkdir(parents=True)
+        other.write_text(LIVE)
+        def rows(major):
+            return [{"slug": f"gpt-{major}-{family}", "visibility": "list"} for family in ("astra", "luna")]
+        with patch("bootstrap.catalog", side_effect=[rows(9), rows(10)]), patch("pathlib.Path.home", return_value=self.home):
+            with self.assertRaisesRegex(RuntimeError, "disagree"):
+                bootstrap.sync_models(bootstrap.Report(check=False), models_only=True, include_orca=True)
+        self.assertEqual(other.read_text(), LIVE)
+        self.assertFalse(bootstrap.CODEX.exists())
 
     def commit_rules(self, text: str) -> Path:
         source = bootstrap.AGENTS / "codex/rules/default.rules"

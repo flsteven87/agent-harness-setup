@@ -29,14 +29,16 @@ removing pstack, read `references/pstack-plugin.md` for the shared source and ru
 
 `PROFILE.md` is the user-level profile both runtimes load: `~/.claude/CLAUDE.md` imports it and
 `~/.codex/AGENTS.md` links to it. Keep behavior shared there unless a runtime truly differs. A
-Claude-only line goes in `~/.claude/CLAUDE.md`; a Codex-only line goes in the profile's `## In Codex`.
+Claude-only line goes in `claude/CLAUDE.md`; a Codex-only line goes in the profile's `## In Codex`.
 
 ## Host Setup
 
 A new host clones this repository with
-`gh repo clone flsteven87/agent-harness-setup ~/.agents -- --recurse-submodules` and runs
-`uv run --no-project --with tomlkit python ~/.agents/scripts/bootstrap.py`, which also installs
-`claude-code-setup` as `~/.claude`; `--check` reports drift on any host. `codex/` holds the Codex
+`git clone --recurse-submodules https://github.com/flsteven87/agent-harness-setup.git ~/.agents` and runs
+`uv run --no-project --with tomlkit python ~/.agents/scripts/bootstrap.py`, which links the bundled
+Claude files into a runtime directory outside Git. Use `--check` to inspect drift.
+Keep Claude source in `claude/` and local overrides in the runtime home. Bootstrap seeds
+`~/.claude/settings.json` only when missing. `codex/` holds the Codex
 settings every host shares (rules and agents copied, `config.base.toml` merged into the host's
 `config.toml`); a host-only Codex setting stays in that host's `~/.codex`. `claude/agents` holds
 Impeccable's Claude subagents, which the updater refreshes and `~/.claude/setup.sh` links. `bin/gh`
