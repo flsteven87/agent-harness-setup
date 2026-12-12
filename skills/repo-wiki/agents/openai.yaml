@@ -1,0 +1,6 @@
+interface:
+  display_name: "Repo Wiki"
+  short_description: "Build, update or measure a repository's derived knowledge wiki"
+  default_prompt: "Use $repo-wiki to build, update or measure this repository's docs/wiki knowledge wiki."
+policy:
+  allow_implicit_invocation: true

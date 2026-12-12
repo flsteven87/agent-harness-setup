@@ -58,7 +58,7 @@ work gets a new entry in the same write. `## Current State` holds repository fac
 Context` the rules every session honors, `## Retained Context` custody obligations, and `## Durable
 Pointers` pointers; none of them holds owned work.
 
-Read the file through its umbrella: `python3 ~/.agents/skills/board/scripts/memory.py index`
+Read the file through its umbrella: `python3 ~/.agents/skills/handoff/scripts/memory.py index`
 prints Current State, Standing Context and one routing line per entry with its line range, and
 `memory.py show <key>...` or `show --section <name>` prints exactly the selected entries or
 sections. Open further entries only when a selected one depends on them.

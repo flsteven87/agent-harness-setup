@@ -104,8 +104,8 @@ there as facts.
 - **Existing entries stay byte for byte.** Check each entry's routing line, opening the entry
   only when its line names evidence to check. For each entry that live evidence contradicts (a
   worktree, merge, ticket state, or environment fact), or whose outcome looks complete, add
-  `- Stale: <key> — <what the evidence shows>` to Current State. The board marks that card, and the
-  entry's owner corrects it: its receiver, its next `$handoff`, or an explicit cleanup.
+  `- Stale: <key> — <what the evidence shows>` to Current State. The entry's owner corrects it
+  at the next `$handoff` or during an explicit cleanup.
 
 Verify only evidence needed for those lines. Remaining acceptance or custody facts keep a minimal
 owner, pointer and next action or removal condition. When `MEMORY.md` is absent, report `NO_MEMORY`;

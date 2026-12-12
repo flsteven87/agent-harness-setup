@@ -64,7 +64,11 @@ from the backups. The installer refuses an existing Git checkout at `~/.claude`.
 
 Pull with `git pull --ff-only`, inspect changes and rerun bootstrap. Run
 `bash ~/.claude/setup.sh` to refresh only Claude links. Use `~/.claude/bin/update-all.sh --check`
-to inspect external skills and plugins. The optional `--commit` mode commits verified updates
+to inspect external skills and plugins. A renamed skill with a sibling alias is linked once.
+If bootstrap reports an obsolete link under `~/.claude/skills`, inspect its target with
+`readlink`. Move only the obsolete link to Trash and rerun bootstrap. Keep the target intact.
+
+The optional `--commit` mode commits verified updates
 locally. Review them before publishing.
 
 Codex engineering uses the newest stable Astra at medium effort, exploration uses low and

@@ -25,7 +25,7 @@ def default_codex_roots(home: Path = HOME) -> list[Path]:
     # Orca launches Codex under per-account homes; most Codex work lives there, not in ~/.codex.
     orca = home / "Library/Application Support/orca/codex-accounts"
     return [home / ".codex/sessions", *sorted(orca.glob("*/home/sessions"))]
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 SNIPPET = 400
 PROMPT_CHARS = 2000
 
@@ -64,6 +64,7 @@ MIGRATIONS = {
     ],
     3: [],  # endgame events come from assistant text; the re-parse below fills them
     4: [],  # Codex compactions were counted twice; the re-parse below recounts them
+    5: [],  # command_load events record what a typed slash command loaded; the re-parse fills them
 }
 
 
@@ -170,6 +171,7 @@ def parse_claude(path: Path) -> Session:
         session.parent_id = path.parent.parent.name
     pending: dict[str, tuple[str | None, str, str]] = {}
     usage_seen: set[str | None] = set()
+    typed_command: str | None = None  # a typed slash command awaiting the body it loads
     for record in read_records(path):
         kind = record.get("type")
         ts = record.get("timestamp")
@@ -226,6 +228,13 @@ def parse_claude(path: Path) -> Session:
             text = "\n".join(texts)
         else:
             text = content if isinstance(content, str) else ""
+        command_name, typed_command = typed_command, None
+        if command_name and record.get("isMeta") and text.strip():
+            # The body right after a typed command shows which definition answered it.
+            first = next(line.strip() for line in text.splitlines() if line.strip())
+            if not first.startswith("Base directory for this skill:"):  # keep a skill path whole
+                first = clip(first, 160)
+            session.events.append((ts, "command_load", f"{command_name}\t{first}", len(text)))
         if text.startswith("Base directory for this skill:"):
             skill = text.split("\n", 1)[0].rstrip("/").rsplit("/", 1)[-1]
             session.events.append((ts, "skill_load", skill, len(text)))
@@ -238,6 +247,7 @@ def parse_claude(path: Path) -> Session:
         command = COMMAND_RE.search(text) if text.startswith("<command-") else None
         if command:
             args = COMMAND_ARGS_RE.search(text)
+            typed_command = command.group(1).strip().lstrip("/")
             text = f"{command.group(1)} {args.group(1) if args else ''}".strip()
         elif text.startswith(CLAUDE_NOISE_PREFIXES):
             continue
@@ -512,6 +522,13 @@ def report(conn: sqlite3.Connection, days: int, limit: int) -> str:
         rows.append((agent, "same failing call repeated ≥3× in a session", retries))
     parts.append(table(["agent", "signal", "value"], rows))
 
+    parts.append("## Typed commands answered by another definition\n")
+    parts.append(table(
+        ["command", "loads", "other body", "last other", "loaded first line"],
+        shadowed_commands(q("""SELECT e.ts, e.detail, w.cwd FROM events e JOIN win w USING(session_id)
+                               WHERE e.kind = 'command_load' ORDER BY e.ts""")),
+    ))
+
     parts.append("## Autonomy and understanding\n")
     parts.append(autonomy_section(conn, since, days))
 
@@ -531,6 +548,60 @@ def report(conn: sqlite3.Connection, days: int, limit: int) -> str:
               GROUP BY p.agent, head HAVING COUNT(*) >= 3 ORDER BY COUNT(*) DESC LIMIT {limit}"""),
     ))
     return "\n".join(parts)
+
+
+def claude_homes() -> list[Path]:
+    homes = [HOME / ".claude"]
+    if os.environ.get("CLAUDE_CONFIG_DIR"):
+        homes.append(Path(os.environ["CLAUDE_CONFIG_DIR"]))
+    return homes
+
+
+def command_first_line(path: Path) -> str:
+    """First non-blank body line of a command file, after its frontmatter."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    if text.startswith("---"):
+        text = text.split("\n---", 1)[-1].split("\n", 1)[-1]
+    return next((line.strip() for line in text.splitlines() if line.strip()), "")
+
+
+def answered_by_owned(name: str, loaded: str, cwd: str | None, ts: str | None) -> bool | None:
+    """True when our definition answered `/name`, False when another did, None when we own none.
+
+    A command file is judged only on loads after its last edit, since earlier loads carry its older
+    text; a skill is judged by its directory, which edits do not change.
+    """
+    if ":" in name:  # plugin namespace
+        return None
+    roots = [Path(cwd) / ".claude"] if cwd else []
+    roots += claude_homes()
+    if any((root / "skills" / name / "SKILL.md").is_file() for root in roots):
+        prefix = "Base directory for this skill:"
+        return loaded.startswith(prefix) and loaded[len(prefix):].strip().rstrip("/").endswith("/" + name)
+    for root in roots:
+        command = root / "commands" / f"{name}.md"
+        if command.is_file():
+            edited = datetime.fromtimestamp(command.stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+            if (ts or "") < edited:
+                return None
+            return clip(command_first_line(command), 160) == loaded
+    return None
+
+
+def shadowed_commands(loads: list[tuple]) -> list[tuple]:
+    """Typed commands we define whose loaded body came from another definition (e.g. a built-in)."""
+    stats: dict[str, list] = {}
+    for ts, detail, cwd in loads:
+        name, _, loaded = detail.partition("\t")
+        owned = answered_by_owned(name, loaded, cwd, ts)
+        if owned is None:
+            continue
+        row = stats.setdefault(name, [0, 0, None, ""])
+        row[0] += 1
+        if not owned:
+            row[1] += 1
+            row[2], row[3] = (ts or "")[:10], loaded[:80]
+    return [("/" + name, *row) for name, row in sorted(stats.items()) if row[1]]
 
 
 def autonomy_section(conn: sqlite3.Connection, since: str, days: int) -> str:

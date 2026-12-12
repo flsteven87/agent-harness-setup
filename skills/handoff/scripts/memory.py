@@ -5,7 +5,7 @@
 then one line per `###` workstream entry carrying its line range and the fields that route the next
 action. `show` prints chosen entries or sections verbatim with their line ranges, so an agent reads
 and edits only what its task selected. The umbrella is derived on every call, so it cannot drift
-from the entries; the field grammar is board.py's.
+from the entries.
 
 Usage:
   memory.py index [--repo DIR | --file PATH]
@@ -16,12 +16,22 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from board import FENCE, FIELD, NONE_VALUE
+# Field lines as handoff and older checkpoints write them: `- Label: v`, `- **Label (qualifier):** v`,
+# `- **Label / other：** v`, and paragraph-style `**Label.** v`. The first label names the field.
+_LABEL = r"([A-Z][A-Za-z /]*?)\s*(?:\([^)]*\))?\s*"
+FIELD = re.compile(
+    rf"^(?:[-*] )?\*\*{_LABEL}[:：.]\*\*\s*(.*)$"
+    rf"|^(?:[-*] )?\*\*{_LABEL}\*\*\s*[:：]\s*(.*)$"
+    rf"|^[-*] {_LABEL}[:：]\s*(.*)$"
+)
+NONE_VALUE = re.compile(r"^(none|無)\b", re.I)
+FENCE = re.compile(r" {0,3}(`{3,}|~{3,})")
 
 # Sections every session needs in full; other note sections are listed and opened on demand.
 VERBATIM = ("current state", "standing context")

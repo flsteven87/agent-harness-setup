@@ -14,7 +14,7 @@ agents, deployments, production, or other external state.
 Hand off when the decision is not actually between topics: `$milestone-dispatch` owns program scope,
 dependencies, the execution frontier, and the next implementation slice once the outcome is
 selected; `$strategy-review` owns cross-system causes, target contracts, and the execution spine for
-one selected topic; `$audit-pr-topics` owns one contributor's pull requests; name `$wayfinder` when
+one selected topic; name `$wayfinder` when
 an idea is still too unclear to state as a product promise.
 
 ## Form the topics

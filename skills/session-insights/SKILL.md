@@ -29,7 +29,9 @@ query answers for both runtimes. Nothing leaves the machine.
     (400 characters), `duration_ms` (Codex only), `output_chars` (text returned into context;
     about 4 characters per token), `images`.
   - `events`: `interrupt`, `compaction` (`size` = tokens before compaction, Claude), `turn_aborted`,
-    `api_error`, `skill_load` (Claude Skill tool; `detail` = skill, `size` = characters).
+    `api_error`, `skill_load` (Claude Skill tool; `detail` = skill, `size` = characters),
+    `command_load` (Claude typed slash command; `detail` = name, tab, first line of the body it
+    loaded).
     `endgame` (`detail` = `contract`, `DONE`, `BLOCKED`, or `DROPPED`, from plain-text lines in
     agent replies). Claude transcripts can store text written before a tool call as a thinking
     summary, so a missing `contract` in an interactive Claude session may be unrecorded, not
@@ -47,8 +49,9 @@ python3 ~/.agents/skills/session-insights/scripts/insights.py sql "SELECT ..."
 The report covers volume and error rate by agent and origin, the tools with the most errors,
 recurring error signatures, friction signals (bare 「繼續」/ack prompts, missing-path errors, sleep
 polling, hook and permission denials, repeated failing calls), autonomy and understanding (「什麼意思」
-asks per 100 prompts against the previous window; `/endgame` runs, contracts, and closes), the
-heaviest sessions, and the most frequent prompts. Scope the window to the question: 14 days for tuning, the days since a change for
+asks per 100 prompts against the previous window; `/endgame` runs, contracts, and closes),
+typed commands we define that another definition answered (a built-in that took the name),
+the heaviest sessions, and the most frequent prompts. Scope the window to the question: 14 days for tuning, the days since a change for
 measuring it.
 
 ## Token questions

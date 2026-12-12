@@ -235,9 +235,14 @@ def claude_links() -> dict[Path, Path]:
             if source.is_file():
                 pairs[CLAUDE / source.relative_to(root)] = source
     skip = (AGENTS / "skills/.claude-skip").read_text().splitlines()
-    for skill in (AGENTS / "skills").glob("*/SKILL.md"):
-        if skill.parent.name not in skip:
-            pairs[CLAUDE / "skills" / skill.parent.name] = skill.parent
+    skills = AGENTS / "skills"
+    for entry in skills.glob("*/SKILL.md"):
+        folder = entry.parent
+        # A manager may leave the old name as an alias of a renamed sibling.
+        if folder.is_symlink() and folder.resolve().parent == skills.resolve():
+            continue
+        if folder.name not in skip:
+            pairs[CLAUDE / "skills" / folder.name] = folder
     return pairs
 
 
@@ -251,6 +256,10 @@ def sync_claude(report: Report, *, links_only: bool = False) -> None:
         report.conflicts.append("Use a regular local file for ~/.claude/settings.json")
         return
     pairs = claude_links()
+    # Flag only links back to this checkout. Runtime and plugin skills have other owners.
+    for path in (CLAUDE / "skills").glob("*"):
+        if path.is_symlink() and path not in pairs and path.resolve().parent == (AGENTS / "skills").resolve():
+            report.conflicts.append(f"Obsolete shared skill link: {path}. Review and remove the link, then rerun.")
     # Catch conflicts before installing hooks or changing any existing files.
     preview = report if report.check else Report(check=True)
     for path, source in pairs.items():

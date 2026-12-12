@@ -8,6 +8,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 MODULE_PATH = Path(__file__).with_name("insights.py")
@@ -90,7 +91,7 @@ class ParseTests(unittest.TestCase):
         self.assertEqual([(t[1], t[3], t[7]) for t in session.tools], [("Bash", 1, 0), ("Read", 0, 1)])
         self.assertEqual(session.tools[1][6], 10)
         self.assertIn("No such file", session.tools[0][4])
-        self.assertEqual(sorted(e[1] for e in session.events), ["compaction", "interrupt", "skill_load"])
+        self.assertEqual(sorted(e[1] for e in session.events), ["command_load", "compaction", "interrupt", "skill_load"])
         self.assertIn(("skill_load", "ship"), [(e[1], e[2]) for e in session.events])
 
     def test_claude_subagent_file_links_to_parent(self) -> None:
@@ -231,6 +232,41 @@ class ParseTests(unittest.TestCase):
         self.assertIn("| claude | last close DONE / BLOCKED / DROPPED / none | 1 / 0 / 0 / 0 |", text)
         self.assertIn("| codex | last close DONE / BLOCKED / DROPPED / none | 0 / 1 / 0 / 0 |", text)
         self.assertIn("33.3 (1 of 3)", text)
+
+    def test_report_flags_a_typed_command_another_definition_answered(self) -> None:
+        home = self.root / ("very-long-profile-directory-" * 6) / "home"  # skill paths past any clip
+        command = home / ".claude/commands/ship.md"
+        command.parent.mkdir(parents=True)
+        command.write_text("---\ndescription: ours\n---\n\n# /ship\n\nRead the shared contract.\n")
+        edited = insights.datetime(2026, 9, 1, tzinfo=insights.timezone.utc).timestamp()
+        insights.os.utime(command, (edited, edited))
+        (home / ".claude/skills/handoff").mkdir(parents=True)
+        (home / ".claude/skills/handoff/SKILL.md").write_text("# Handoff\n")
+        base = {"timestamp": TS, "cwd": "/repo", "entrypoint": "cli"}
+
+        def typed(name: str, body: str) -> list[dict]:
+            return [
+                {**base, "type": "user", "message": {"role": "user", "content": f"<command-name>/{name}</command-name>\n<command-args></command-args>"}},
+                {**base, "type": "user", "isMeta": True, "message": {"role": "user", "content": body}},
+            ]
+
+        old = {**base, "timestamp": "2026-08-01T10:00:00.000Z"}  # before the command file's last edit
+        write_jsonl(self.root / "claude/-repo/c1.jsonl", [
+            {**old, "type": "user", "message": {"role": "user", "content": "<command-name>/ship</command-name>"}},
+            {**old, "type": "user", "isMeta": True, "message": {"role": "user", "content": "# /ship — an older adapter"}},
+            *typed("ship", "# /ship\n\nRead the shared contract."),
+            *typed("ship", "Tell the user this, in these words, and do nothing else:\n\nUsage: /ship"),
+            *typed("handoff", f"Base directory for this skill: {home}/.claude/skills/handoff\n\n# Handoff"),
+            *typed("review", "A built-in we never defined"),
+        ])
+        conn = insights.connect(self.root / "db/sessions.db")
+        insights.ingest(conn, self.root / "claude", [self.root / "codex"], quiet=True)
+        with mock.patch.object(insights, "claude_homes", lambda: [home / ".claude"]):
+            text = insights.report(conn, days=100000, limit=5)
+
+        self.assertIn("| /ship | 2 | 1 | 2026-09-28 | Tell the user this, in these words, and do nothing else: |", text)
+        self.assertNotIn("| /handoff |", text)
+        self.assertNotIn("| /review |", text)
 
     def test_error_signature_strips_paths_and_numbers(self) -> None:
         self.assertEqual(

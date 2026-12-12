@@ -21,17 +21,31 @@ step 3, close with `ENDGAME: DONE — contract delivered`.
 ## 1. Ground
 
 Read the repository instructions, the owning tickets, and the code the outcome touches, this turn.
-Plans, handoffs, and tickets are claims; the code is the evidence. Done when every precondition the
-outcome needs has a current state backed by a file or command output.
+Plans, handoffs, and tickets are claims; the code is the evidence. Size the problem the same way:
+who it affects, how much, and what today's path already does about it. Done when every precondition
+the outcome needs has a current state backed by a file or command output, and the problem has a
+measured size or measuring it is the work's first step.
 
 ## 2. Distill the endgame
 
-State the end state as one sentence of real user or operator experience plus three to five
-invariants that must always hold. Choose the simplest shape that reaches that end state directly:
-the final design built minimally, rather than a patch on the current shape or a transitional layer
-to remove later. When a choice turns on current best practice, check primary sources (vendor docs,
-the library's own guidance, repository conventions) before choosing. Done when each rejected
-alternative has a one-line reason.
+State the end state as one sentence of real user or operator experience, plus the invariants worth
+holding: an invariant earns its place when breaking it would cost more than the problem does. Where
+two failures trade off, say which one the user would rather live with, and let the design fail
+toward it.
+
+Choose the shape proportionate to the problem's size. The baseline is the smallest change to the
+working path that reaches the end state; a new mechanism replaces it only by naming what the
+baseline cannot reach, with evidence. Build the winner in its final form, with no transitional
+layer to remove later, and name what it leaves out or imperfect and what catches or repairs that.
+When a choice turns on current best practice, check primary sources (vendor docs, the library's own
+guidance, repository conventions) before choosing.
+
+When a second opinion reviews the design, ask it what can be removed with the end state still
+reached. Weigh its findings against the contract: one that shows the end state unreached or an
+invariant broken changes the design; the rest go under `Not doing` or to a follow-up. When findings
+keep growing the design, question its premise before adding to it.
+
+Done when each rejected alternative, the baseline included when it lost, has a one-line reason.
 
 ## 3. Write the contract
 
@@ -40,9 +54,11 @@ opens when this skill loads and holds until a close line from step 5:
 
 ```text
 ENDGAME CONTRACT
+- Problem: <who is affected and how much, measured>
 - End state: <observable result>
 - Checks: <commands or observations that prove it>
 - Invariants: <what must not change on the way>
+- Not doing: <what stays out or imperfect, and what catches or repairs it>
 - Endpoint: <resolved working-profile finish line or explicit user endpoint>
 - Human gates: <applicable action-time confirmations, or none>
 ```
@@ -65,8 +81,8 @@ receiver's goal. Run the checks as the work lands.
 Before the endpoint's final step, apply the working profile's review gate. When formal review is
 required, use `code-review`; a `consult` verdict does not replace it. Otherwise review in this
 session, using `consult` when the user requests a second opinion. Reuse the current frozen review
-and its one fix pass rather than starting another round. When the change gives
-the user a new mental model, alters behavior they rely on, or they ask to see it, build the change
+and its one fix pass rather than starting another round; its findings meet step 2's test. When the
+change gives the user a new mental model, alters behavior they rely on, or they ask to see it, build the change
 page from [references/change-page.md](references/change-page.md) once those findings have landed.
 Then close with one plain-text line:
 

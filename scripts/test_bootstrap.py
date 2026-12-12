@@ -63,6 +63,30 @@ class BootstrapTests(unittest.TestCase):
             (skills / name).mkdir()
             (skills / name / "SKILL.md").touch()
 
+    def test_claude_links_only_the_canonical_sibling_and_respects_exclusions(self):
+        self.prepare_claude()
+        skills = bootstrap.AGENTS / "skills"
+        (skills / "old-name").symlink_to("handoff")
+        (skills / "other-ship").symlink_to("ship")
+        pairs = bootstrap.claude_links()
+        self.assertEqual({p.name for p in pairs if p.parent == self.claude / "skills"}, {"handoff"})
+
+    def test_retired_shared_link_blocks_install_and_external_links_are_untouched(self):
+        self.prepare_claude()
+        links = self.claude / "skills"
+        links.mkdir(parents=True)
+        retired = links / "retired"
+        retired.symlink_to(bootstrap.AGENTS / "skills/retired")
+        external = links / "plugin"
+        external.symlink_to(self.home / "external/plugin")
+        for check in (True, False):
+            report = bootstrap.Report(check=check)
+            bootstrap.sync_claude(report, links_only=True)
+            self.assertEqual(len(report.conflicts), 1)
+            self.assertIn(str(retired), report.conflicts[0])
+            self.assertFalse((self.claude / "CLAUDE.md").exists())
+            self.assertTrue(retired.is_symlink() and external.is_symlink())
+
     def test_claude_one_checkout_preserves_local_state(self):
         self.prepare_claude()
         preview = bootstrap.Report(check=True)

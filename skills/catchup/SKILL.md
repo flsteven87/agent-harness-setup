@@ -25,7 +25,7 @@ entry.
 Pick the entry named by the user, or the unique entry whose objective matches the user's current
 request. Otherwise use the unique `## Active Workstreams` entry whose branch or worktree anchor
 matches the active checkout; else the only active entry; else, among several active entries, the
-lowest owner `Priority` (the order `board` uses), then the entry whose anchor branch carries the
+lowest owner `Priority`, then the entry whose anchor branch carries the
 newest commit; else the legacy `## Current State` objective. Name the selected key and list the
 other active keys on one line so the owner can redirect. Keep distinct workstreams separate; file
 order does not establish priority.
